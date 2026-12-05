@@ -1,46 +1,78 @@
-# ClickSaúde — pacote evoluído
+# ClickSaúde — evolução do projeto Stitch
 
-## O que está no projeto
-- `index.html`: página pública original do Stitch preservada, com acesso flutuante ao atendimento.
-- `smartflow.html`: formulário por etapas convertido para captação administrativa, sem campo para sintomas, histórico, alergias ou medicamentos.
-- `chat.html`: interface de conversa e opção de WhatsApp.
-- `privacidade.html`: página inicial de privacidade (exige completar dados do controlador antes de produção).\n- `admin.html`: painel privado com login Supabase, visão geral, leads, status e conversas.
-- `config.js`: configurações públicas (URL/chave anon do Supabase e WhatsApp).
-- `app.js`: camada compartilhada de integração.
-- `supabase-schema.sql`: tabelas, índices, RLS e RPCs.
+Esta versão parte dos quatro HTMLs entregues no ZIP original. A página pública `index.html` mantém a composição, as seções, os textos, as cores, as imagens e a tipografia originais; nela foram acrescentados apenas os scripts compartilhados e um atalho flutuante discreto para o chat.
 
-## Configuração obrigatória
-1. Crie um projeto no Supabase.
-2. Abra SQL Editor e execute `supabase-schema.sql`.
-3. Em `config.js`, informe `supabaseUrl`, `supabaseAnonKey` e `whatsappNumber`. A chave deve ser a `anon`/publishable; nunca use `service_role`.
-4. No Supabase, Authentication > Providers, habilite Email. Crie o usuário da equipe em Authentication > Users.
-5. Promova somente o usuário autorizado como administrador executando no SQL Editor:
-   ```sql
-   insert into public.profiles (id, display_name, is_admin)
-   select id, 'Administrador ClickSaúde', true
-   from auth.users where email = 'SEU_EMAIL_ADMIN'
-   on conflict (id) do update set is_admin = true;
-   ```
-6. Em Database > Replication (ou Publications), habilite Realtime para `leads` e `conversations`.
-7. Publique os arquivos mantendo todos na mesma pasta/raiz do site. O projeto usa CDN para Tailwind, Supabase JS e Google Fonts.
+## Arquivos
 
-## Acesso
-- Site: `/index.html`
-- Formulário: `/smartflow.html`
-- Chat: `/chat.html`
-- Painel: `/admin.html` (não há link público para o painel).
+- `index.html` — página inicial original do Stitch, com o atalho para atendimento.
+- `smartflow.html` — formulário progressivo + alternativa tradicional compacta.
+- `chat.html` — chat administrativo com persistência no Supabase quando configurado e opção WhatsApp.
+- `admin.html` — painel interno com autenticação, leads, conversas, atualização de status, histórico e atualizações em tempo real.
+- `privacidade.html` — texto inicial de privacidade que precisa ser revisado e completado antes da operação.
+- `config.js` — URL/chave pública do Supabase e número oficial do WhatsApp.
+- `app.js` — integração compartilhada das páginas.
+- `supabase-schema.sql` — tabelas, índices, triggers, permissões e RLS.
 
-## Como testar
-1. Configure o Supabase e publique o SQL.
-2. Abra SmartFlow, preencha nome, WhatsApp, tipo de atendimento, necessidade e preferência.
-3. Envie. O registro deve aparecer em Leads e uma conversa vinculada deve aparecer em Conversas.
-4. Abra Chat, envie uma mensagem. Uma conversa e a mensagem devem aparecer no painel.
-5. Faça login no painel com o usuário criado e teste a mudança de status e a resposta da equipe.
-6. Teste o botão WhatsApp depois de configurar o número.
+## 1. Configurar Supabase
 
-## Limites / itens ainda dependentes de configuração
-- Não recebi credenciais do Supabase nem número oficial de WhatsApp; portanto não foi possível conectar ou testar banco, autenticação, Realtime ou redirecionamento real nesta execução.
-- O chat registra mensagens de visitantes. A resposta digitada pela equipe no painel é persistida no banco; integração de notificações externas (e-mail/WhatsApp Business API) não foi configurada.
-- WhatsApp usa link `wa.me`; não é integração oficial de mensagens recebidas/enviadas via API.
-- Não existe cadastro público de administradores. A promoção de administrador é manual via SQL.
-- Para produção, configure domínio, política de privacidade/termos revisados, monitoramento, backups, rate limiting/anti-spam e revisão jurídica/LGPD. Não use o chat/formulário para dados clínicos ou urgências.
+1. Crie/seleciona um projeto Supabase.
+2. No painel do projeto, copie a Project URL e a chave **publishable** (ou a chave legada `anon`). Nunca use `service_role` ou secret key no navegador.
+3. Edite `config.js`:
+
+```js
+window.CLICKSAUDE_CONFIG = {
+  supabaseUrl: 'https://SEU-PROJETO.supabase.co',
+  supabasePublishableKey: 'SUA_CHAVE_PUBLISHABLE',
+  whatsappNumber: ''
+};
+```
+
+4. Abra o SQL Editor do Supabase e execute todo o conteúdo de `supabase-schema.sql`.
+5. Em Authentication, crie o usuário individual da equipe (não crie cadastro público no site).
+6. Promova o usuário autorizado no SQL Editor, substituindo o e-mail:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = 'EMAIL_DA_EQUIPE';
+```
+
+7. Faça logout e login novamente para atualizar o token com o papel `admin`.
+8. Confirme que `leads`, `conversations` e `messages` estão habilitadas na publicação Realtime. O SQL tenta adicioná-las automaticamente.
+
+## 2. WhatsApp
+
+Em `config.js`, informe o número oficial no formato internacional, somente números (ex.: `55` + DDD + número). Sem essa configuração, o botão de WhatsApp fica oculto e nenhum número fictício é usado.
+
+## 3. Publicação
+
+O projeto é estático e pode ser publicado na raiz do GitHub Pages ou em hospedagem estática. Mantenha todos os HTMLs, `app.js`, `config.js` e `supabase-schema.sql` no mesmo diretório. Configure no Supabase Authentication os URLs permitidos para o domínio publicado.
+
+## 4. Acessos
+
+- Site: `index.html`
+- Solicitação: `smartflow.html`
+- Chat: `chat.html`
+- Painel: `admin.html`
+
+O HTML do painel pode ser carregado publicamente, mas as consultas e alterações administrativas dependem de sessão autenticada e do claim `app_metadata.role=admin`, além das políticas RLS no banco. A proteção real dos dados é aplicada no PostgreSQL, não apenas por esconder a interface.
+
+## 5. Limites e itens para produção
+
+- O banco e as integrações só funcionam depois de configurar um projeto Supabase real. Não há dados de demonstração nem sucesso falso quando a conexão está ausente.
+- O formulário comercial coleta somente dados de contato e a categoria geral do pedido. Não envie sintomas, diagnósticos, exames, alergias, medicamentos ou prontuário pelo formulário/chat comercial.
+- A resposta automática do chat é administrativa e não diagnostica nem oferece conduta clínica.
+- O envio de e-mail/notificações externas ainda depende de provedor e função de servidor configurados.
+- Antes de receber tráfego público, implemente proteção anti-spam/rate limit no servidor (por exemplo, Edge Function + CAPTCHA), monitore abuso e revise retenção/backup.
+- A política de privacidade é um rascunho técnico: complete controlador, canal do encarregado, finalidades, bases legais, retenção, operadores e direitos; obtenha revisão jurídica e de privacidade.
+- A autorização do formulário registra o horário informado pelo navegador; isso não substitui um fluxo completo de gestão de consentimento e auditoria.
+- O painel registra respostas da equipe no histórico; o chat público não oferece ainda uma sessão autenticada do visitante para acompanhar uma resposta posterior.
+- O projeto não substitui avaliação médica, prontuário eletrônico ou sistema clínico regulado. Emissão de atestado/receita depende sempre de avaliação e decisão do profissional habilitado.
+
+## 6. Testes realizados nesta entrega
+
+- Verificação de sintaxe JavaScript do código compartilhado e dos scripts inline.
+- Verificação estrutural dos HTMLs e IDs duplicados (exceto atributos de design repetidos na página inicial, mantidos do Stitch).
+- Verificação de integridade do arquivo ZIP.
+
+Não foi possível executar testes reais de login, gravação, RLS ou Realtime porque não foram fornecidas credenciais de um projeto Supabase. Faça primeiro a configuração acima e teste com um usuário administrativo de teste.

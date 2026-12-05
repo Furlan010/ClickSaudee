@@ -1,12 +1,7 @@
-// Configure no painel Supabase: Project Settings > API
-// Nunca coloque a service_role key neste arquivo.
+/* Configuração pública. Use somente a chave publishable/anon do Supabase aqui.
+   Nunca coloque service_role ou chaves secretas no navegador. */
 window.CLICKSAUDE_CONFIG = {
   supabaseUrl: 'https://SEU-PROJETO.supabase.co',
-  supabaseAnonKey: 'SUA_CHAVE_ANON_PUBLICA',
-  whatsappNumber: '', // DDI + DDD + número, somente dígitos. Ex.: 5511999999999
-  isConfigured: function () {
-    return this.supabaseUrl.includes('.supabase.co') &&
-      !this.supabaseUrl.includes('SEU-PROJETO') &&
-      !!this.supabaseAnonKey && !this.supabaseAnonKey.includes('SUA_CHAVE');
-  }
+  supabasePublishableKey: 'SUA_CHAVE_PUBLISHABLE',
+  whatsappNumber: '' // DDI+DDD+número, somente dígitos. Ex.: 5511999999999
 };

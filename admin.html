@@ -1,18 +1,175 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClickSaúde — Painel interno</title><link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms"></script><style>body{font-family:Alata,sans-serif;background:#f4f8f7;color:#0b2e4e}.head{font-family:'Instrument Sans',sans-serif}.navbtn{padding:11px 13px;border-radius:9px;text-align:left;width:100%;font-size:14px}.navbtn.active,.navbtn:hover{background:#ffffff20;color:white}.panel{background:white;border:1px solid #dfe3e2;border-radius:16px}.pill{border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700;background:#eaf1ff}.hiddenx{display:none!important}</style></head><body><div id="login" class="min-h-screen grid place-items-center p-4"><form id="loginForm" class="panel p-7 w-full max-w-md shadow-sm"><div class="head font-bold text-2xl mb-1">✚ ClickSaúde</div><p class="text-slate-500 text-sm mb-6">Acesso restrito à equipe autorizada</p><label class="block text-sm mb-1">E-mail</label><input id="email" type="email" class="w-full rounded-lg mb-4" required><label class="block text-sm mb-1">Senha</label><input id="password" type="password" class="w-full rounded-lg mb-5" required><button class="w-full bg-emerald-700 text-white rounded-full py-3 font-bold">Entrar</button><p id="loginError" class="text-red-700 text-sm mt-3"></p><a href="index.html" class="block text-center text-sm mt-5 underline">Voltar ao site</a></form></div><div id="app" class="hiddenx min-h-screen md:flex"><aside class="bg-[#0b2e4e] text-white w-full md:w-64 p-5 flex flex-col gap-6"><div><b class="head text-xl">✚ ClickSaúde</b><p class="text-xs text-blue-100">Painel interno</p></div><nav class="space-y-2"><button class="navbtn active" data-tab="overview">▦ Visão geral</button><button class="navbtn" data-tab="leads">▤ Leads</button><button class="navbtn" data-tab="conversations">☏ Conversas</button></nav><div class="mt-auto text-xs text-blue-100"><span id="adminEmail"></span><button id="logout" class="block mt-4 underline">Encerrar sessão</button></div></aside><main class="flex-1 min-w-0 p-4 md:p-8"><header class="flex flex-wrap justify-between gap-3 mb-7"><div><h1 class="head text-2xl font-bold">Gestão de atendimentos</h1><p class="text-sm text-slate-500">Área administrativa protegida por autenticação</p></div><span class="text-xs bg-white border rounded-full px-3 py-2" id="connection">Verificando conexão...</span></header><section id="tab-overview"><div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6"><div class="panel p-5"><p class="text-xs text-slate-500">Total de leads</p><b id="totalLeads" class="head text-3xl">—</b></div><div class="panel p-5"><p class="text-xs text-slate-500">Novos contatos</p><b id="newLeads" class="head text-3xl">—</b></div><div class="panel p-5"><p class="text-xs text-slate-500">Em atendimento</p><b id="activeLeads" class="head text-3xl">—</b></div><div class="panel p-5"><p class="text-xs text-slate-500">Concluídos</p><b id="doneLeads" class="head text-3xl">—</b></div></div><div class="panel p-5"><h2 class="head font-bold text-lg mb-3">Últimos contatos</h2><div id="recentLeads" class="text-sm text-slate-500">Carregando...</div></div></section><section id="tab-leads" class="hiddenx"><div class="panel p-4"><div class="flex flex-wrap gap-3 justify-between mb-4"><h2 class="head text-xl font-bold">Leads recebidos</h2><input id="leadSearch" placeholder="Buscar nome ou telefone" class="rounded-full text-sm"></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left border-b"><th class="p-3">Contato</th><th class="p-3">Necessidade</th><th class="p-3">Entrada</th><th class="p-3">Status</th><th class="p-3">Atualizar</th></tr></thead><tbody id="leadsBody"></tbody></table></div></div></section><section id="tab-conversations" class="hiddenx"><div class="grid lg:grid-cols-2 gap-4"><div class="panel p-4"><h2 class="head font-bold text-lg mb-3">Conversas</h2><div id="conversationList" class="space-y-2">Carregando...</div></div><div class="panel p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h2 class="head font-bold text-lg" id="conversationTitle">Selecione uma conversa</h2><select id="conversationStatus" class="rounded-lg text-xs"><option value="novo">Novo</option><option value="aguardando">Aguardando</option><option value="em_atendimento">Em atendimento</option><option value="respondido">Respondido</option><option value="encerrado">Encerrado</option></select></div><div id="messageList" class="min-h-64 max-h-96 overflow-y-auto bg-slate-50 rounded-lg p-3 text-sm"></div><form id="replyForm" class="flex gap-2 mt-3"><input id="replyText" class="flex-1 rounded-full" placeholder="Responder..." required><button class="bg-emerald-700 text-white rounded-full px-4">Enviar</button></form><p class="text-xs text-slate-500 mt-2">Respostas são enviadas e salvas quando o banco está conectado.</p></div></div></section></main></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script>
-const $=id=>document.getElementById(id);let leads=[],selectedConversation=null,channel=null,messageChannel=null;
-function showError(e){console.error(e);alert(e.message||'Ocorreu um erro.')}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!csdb.ready){$('loginError').textContent='Configure config.js e execute o SQL do Supabase antes de entrar.';return;}const {error}=await csdb.client.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){$('loginError').textContent='Não foi possível autenticar. Verifique seus dados e permissões.';return;}await boot();});
-$('logout').onclick=async()=>{await csdb.client.auth.signOut();location.reload()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['overview','leads','conversations'].forEach(t=>$('tab-'+t).classList.toggle('hiddenx',t!==b.dataset.tab));});
-async function boot(){if(!csdb.ready)return;const {data:{user}}=await csdb.client.auth.getUser();if(!user)return;$('login').classList.add('hiddenx');$('app').classList.remove('hiddenx');$('adminEmail').textContent=user.email;$('connection').textContent='Supabase conectado';await loadData();subscribe();}
-async function loadData(){const c=csdb.client;const {data,error}=await c.from('leads').select('*').order('created_at',{ascending:false}).limit(500);if(error){$('connection').textContent='Sem permissão: '+error.message;return;}leads=data||[];renderLeads();$('totalLeads').textContent=leads.length;$('newLeads').textContent=leads.filter(x=>x.status==='novo').length;$('activeLeads').textContent=leads.filter(x=>x.status==='em_atendimento'||x.status==='aguardando').length;$('doneLeads').textContent=leads.filter(x=>x.status==='encerrado'||x.status==='respondido').length;$('recentLeads').innerHTML=leads.slice(0,6).map(x=>'<div class="py-3 border-b flex justify-between gap-3"><span><b>'+esc(x.name)+'</b><br><small>'+esc(x.need)+'</small></span><span class="pill">'+esc(x.status)+'</span></div>').join('')||'Nenhum contato recebido.';await loadConversations();}
-function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderLeads(){const q=($('leadSearch').value||'').toLowerCase();$('leadsBody').innerHTML=leads.filter(x=>(x.name+' '+x.phone).toLowerCase().includes(q)).map(x=>'<tr class="border-b"><td class="p-3"><b>'+esc(x.name)+'</b><br>'+esc(x.phone)+'<br><small>'+esc(x.email)+'</small></td><td class="p-3">'+esc(x.need)+'</td><td class="p-3">'+new Date(x.created_at).toLocaleString('pt-BR')+'</td><td class="p-3"><span class="pill">'+esc(x.status)+'</span></td><td class="p-3"><select data-status="'+x.id+'" class="rounded-lg text-xs"><option value="novo">Novo</option><option value="aguardando">Aguardando</option><option value="em_atendimento">Em atendimento</option><option value="respondido">Respondido</option><option value="encerrado">Encerrado</option></select></td></tr>').join('');document.querySelectorAll('[data-status]').forEach(s=>{s.value=leads.find(x=>x.id===s.dataset.status).status;s.onchange=async()=>{const {error}=await csdb.client.from('leads').update({status:s.value}).eq('id',s.dataset.status);if(error)showError(error);else await loadData();};});}
-$('leadSearch').oninput=renderLeads;
-async function loadConversations(){const {data,error}=await csdb.client.from('conversations').select('id,visitor_name,visitor_phone,status,channel,created_at').order('created_at',{ascending:false}).limit(100);if(error){$('conversationList').textContent=error.message;return;}$('conversationList').innerHTML=(data||[]).map(x=>'<button class="w-full text-left p-3 rounded-lg border hover:bg-slate-50" data-conv="'+x.id+'"><b>'+esc(x.visitor_name||x.visitor_phone||'Visitante')+'</b><br><small>'+new Date(x.created_at).toLocaleString('pt-BR')+' • '+esc(x.status)+'</small></button>').join('')||'Nenhuma conversa.';document.querySelectorAll('[data-conv]').forEach(b=>b.onclick=()=>openConversation(b.dataset.conv,b.textContent));}
-async function openConversation(id,title){selectedConversation=id;$('conversationTitle').textContent=title;const conv=await csdb.client.from('conversations').select('status').eq('id',id).single();if(!conv.error)$('conversationStatus').value=conv.data.status;if(messageChannel){csdb.client.removeChannel(messageChannel);messageChannel=null;}messageChannel=csdb.client.channel('messages-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},()=>openConversation(id,title)).subscribe();const {data,error}=await csdb.client.from('messages').select('*').eq('conversation_id',id).order('created_at');if(error){showError(error);return;}$('messageList').innerHTML=(data||[]).map(m=>'<div class="mb-2 p-3 rounded-lg '+(m.sender_type==='staff'?'bg-emerald-100':'bg-white border')+'"><small>'+esc(m.sender_type)+' • '+new Date(m.created_at).toLocaleString('pt-BR')+'</small><p>'+esc(m.content)+'</p></div>').join('');}
-$('conversationStatus').onchange=async()=>{if(!selectedConversation)return;const {error}=await csdb.client.from('conversations').update({status:$('conversationStatus').value}).eq('id',selectedConversation);if(error)showError(error);};
-$('replyForm').onsubmit=async e=>{e.preventDefault();if(!selectedConversation)return alert('Selecione uma conversa.');const text=$('replyText').value.trim();if(!text)return;const {error}=await csdb.client.from('messages').insert({conversation_id:selectedConversation,content:text,sender_type:'staff'});if(error){showError(error);return;}$('replyText').value='';await openConversation(selectedConversation,$('conversationTitle').textContent);};
-function subscribe(){if(channel)return;channel=csdb.client.channel('admin-live').on('postgres_changes',{event:'*',schema:'public',table:'leads'},loadData).on('postgres_changes',{event:'*',schema:'public',table:'conversations'},loadConversations).subscribe();}
-(async()=>{if(!csdb.ready){$('connection').textContent='Supabase não configurado';return;}const {data:{session}}=await csdb.client.auth.getSession();if(session)await boot();})();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B2E4E">
+  <title>ClickSaúde Admin — Painel Administrativo Interno</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+  globalThis.tailwind = globalThis.tailwind || {};
+  globalThis.tailwind.config = {
+    darkMode:'class',
+    theme:{extend:{
+      colors:{
+        'medical-emerald':'#00A859','medical-navy':'#0B2E4E','clinical-ice':'#F4F8F7',
+        primary:'#008948','on-primary':'#060606','primary-container':'#C3FFCE','on-primary-container':'#00210D',
+        secondary:'#0B2E4E','on-secondary':'#FFFFFF','secondary-container':'#EAF1FF','on-secondary-container':'#0B2E4E',
+        surface:'#FFFFFF','on-surface':'#0B2E4E','on-surface-variant':'#434847',
+        'surface-container':'#F4F8F7','surface-container-high':'#EDF2F1',
+        outline:'#8D9291','outline-variant':'#DFE3E2',error:'#BA1A1A','on-error':'#FFFFFF'
+      },
+      borderRadius:{sm:'6px',DEFAULT:'10px',md:'12px',lg:'16px',xl:'24px',full:'9999px'},
+      spacing:{'gutter-xs':'4px','gutter-sm':'8px','gutter-md':'16px','gutter-lg':'24px','gutter-xl':'32px',section:'64px','page-margin':'24px'},
+      fontFamily:{display:['"Instrument Sans"','sans-serif'],headline:['"Instrument Sans"','sans-serif'],title:['"Instrument Sans"','sans-serif'],body:['"Alata"','sans-serif'],label:['"Instrument Sans"','sans-serif'],mono:['"Red Hat Mono"','monospace']},
+      fontSize:{'headline-md':['24px',{lineHeight:'30px',fontWeight:'700'}],'title-lg':['20px',{lineHeight:'26px',fontWeight:'600'}],'title-md':['16px',{lineHeight:'22px',fontWeight:'600'}],'body-md':['15px',{lineHeight:'23px'}],'label-lg':['15px',{lineHeight:'20px',fontWeight:'600'}],'label-sm':['12px',{lineHeight:'16px',fontWeight:'600'}],'mono-sm':['13px',{lineHeight:'18px',fontWeight:'500'}]}
+    }}
+  };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@500;600;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;overflow:hidden;white-space:nowrap;vertical-align:middle}
+    .admin-nav[aria-current="page"]{background:rgba(255,255,255,.15);color:#fff}
+    .admin-panel{min-width:0}
+    @media(max-width:767px){.admin-shell{display:block}.admin-sidebar{width:100%;min-height:auto;padding:16px}.admin-sidebar-inner{gap:14px}.admin-sidebar nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.admin-sidebar nav button{justify-content:center;padding:10px 5px;font-size:11px}.admin-sidebar nav button span:last-child{white-space:normal;text-align:center}.admin-sidebar-footer{display:none}.admin-header{padding:16px!important}.admin-main{padding:16px!important}}
+  </style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="admin-shell min-h-screen flex bg-surface-container">
+    <!-- Sidebar original do Stitch -->
+    <aside class="admin-sidebar w-72 bg-secondary text-on-secondary flex flex-col justify-between p-gutter-lg shrink-0">
+      <div class="admin-sidebar-inner flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-9 h-9 rounded-md bg-medical-emerald text-on-primary flex items-center justify-center font-headline text-title-md">CS</span>
+          <div class="flex flex-col leading-none">
+            <span class="font-headline text-title-md text-on-secondary">ClickSaúde</span>
+            <span class="font-label text-label-sm text-secondary-container">Painel Interno</span>
+          </div>
+        </div>
+        <nav aria-label="Menu administrativo" class="flex flex-col gap-gutter-xs">
+          <button type="button" data-tab="overview" onclick="csSelectAdminTab('overview')" aria-current="page" class="admin-nav flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-secondary-container hover:bg-on-secondary/10 font-label text-label-sm whitespace-nowrap text-left">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span>Visão Geral</span>
+          </button>
+          <button type="button" data-tab="leads" onclick="csSelectAdminTab('leads')" class="admin-nav flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-secondary-container hover:bg-on-secondary/10 font-label text-label-sm whitespace-nowrap text-left">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span><span>Solicitações SmartFlow</span>
+          </button>
+          <button type="button" data-tab="conversations" onclick="csSelectAdminTab('conversations')" class="admin-nav flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-secondary-container hover:bg-on-secondary/10 font-label text-label-sm whitespace-nowrap text-left">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span><span>Conversas e Respostas</span>
+          </button>
+        </nav>
+      </div>
+      <div class="admin-sidebar-footer border-t border-on-secondary/15 pt-gutter-md flex flex-col gap-1">
+        <a href="index.html" class="font-label text-label-sm text-secondary-container hover:underline">← Voltar ao site</a>
+        <span class="font-label text-label-sm text-secondary-container">Área restrita à equipe</span>
+        <span id="adminConnectionState" class="font-mono text-mono-sm text-on-secondary/70">Auth &amp; DB: aguardando configuração</span>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="admin-header bg-surface border-b border-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-3">
+        <div><h1 class="font-headline text-headline-md text-on-surface">Gestão de Atendimentos</h1><p class="font-body text-body-md text-on-surface-variant">Área restrita à equipe — separada da navegação pública</p></div>
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:inline-flex px-3 py-1 rounded-full bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface-variant">ClickSaúde · Interno</span>
+          <button id="adminLogout" type="button" onclick="csAdminLogout()" class="hidden px-4 py-2 rounded-full bg-surface-container border border-outline-variant font-label text-label-sm">Sair</button>
+        </div>
+      </header>
+
+      <main class="admin-main flex-1 p-gutter-xl flex flex-col gap-gutter-xl">
+        <!-- Login real: o conteúdo interno só aparece após autenticação/role admin -->
+        <section id="adminLogin" class="max-w-md w-full mx-auto mt-8 bg-surface border border-outline-variant rounded-xl p-gutter-xl shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-11 h-11 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined">lock</span></span>
+            <div><h2 class="font-headline text-title-lg">Acesso administrativo</h2><p class="font-body text-body-md text-on-surface-variant">Entre com sua conta autorizada.</p></div>
+          </div>
+          <form id="adminLoginForm" class="flex flex-col gap-4">
+            <label class="font-label text-label-sm">E-mail<input id="adminEmail" type="email" required autocomplete="username" class="mt-1 w-full rounded-md border-outline-variant" placeholder="E-mail da equipe"></label>
+            <label class="font-label text-label-sm">Senha<input id="adminPassword" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-md border-outline-variant" placeholder="Sua senha"></label>
+            <button class="w-full py-3 rounded-full bg-primary text-on-primary font-label hover:bg-medical-emerald" type="submit">Entrar no painel</button>
+          </form>
+          <p id="adminLoginNotice" class="hidden mt-4 text-sm" role="status"></p>
+          <p class="mt-4 text-xs text-on-surface-variant">Acesso protegido por autenticação e políticas de acesso ao banco.</p>
+        </section>
+
+        <div id="adminWorkspace" class="hidden flex flex-col gap-gutter-xl">
+          <!-- Indicadores do Stitch -->
+          <section data-admin-panel="overview" class="admin-panel flex flex-col gap-gutter-xl">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg">
+              <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-1"><span class="font-label text-label-sm text-on-surface-variant">Aguardando triagem</span><strong id="statNew" class="font-display text-headline-md text-secondary tabular-nums">—</strong><span class="font-body text-label-sm text-on-surface-variant">Novas solicitações recebidas</span></article>
+              <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-1"><span class="font-label text-label-sm text-on-surface-variant">Em avaliação médica</span><strong id="statLeads" class="font-display text-headline-md text-on-primary-container tabular-nums">—</strong><span class="font-body text-label-sm text-on-surface-variant">Total de solicitações registradas</span></article>
+              <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-1"><span class="font-label text-label-sm text-on-surface-variant">Conversas pendentes</span><strong id="statConversations" class="font-display text-headline-md text-secondary tabular-nums">—</strong><span class="font-body text-label-sm text-on-surface-variant">Aguardando retorno da equipe</span></article>
+            </div>
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+              <div class="lg:col-span-7 bg-surface border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between"><h2 class="font-title text-title-lg text-on-surface">Lista de Pacientes e Status</h2><span class="font-label text-label-sm text-on-surface-variant">Solicitações recentes</span></div>
+                <div id="adminRecords" class="divide-y divide-outline-variant"><p class="p-5 text-sm text-on-surface-variant">Entre no painel para carregar os registros.</p></div>
+              </div>
+              <div class="lg:col-span-5 bg-surface border border-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+                <h2 id="detailTitle" class="font-title text-title-lg text-on-surface">Visualização do Formulário SmartFlow</h2>
+                <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-2 text-body-md">
+                  <p><strong class="text-on-surface">Tipo:</strong> <span id="detailType">Selecione uma solicitação</span></p>
+                  <p><strong class="text-on-surface">Status:</strong> <span id="detailStatus">—</span></p>
+                  <p><strong class="text-on-surface">WhatsApp:</strong> <span id="detailPhone">—</span></p>
+                  <p><strong class="text-on-surface">E-mail:</strong> <span id="detailEmail">—</span></p>
+                  <p><strong class="text-on-surface">Preferência:</strong> <span id="detailPreference">—</span></p>
+                </div>
+                <label for="teamReply" class="font-label text-label-sm text-on-surface">Resposta da equipe / Orientação<textarea id="teamReply" rows="3" placeholder="Escreva uma orientação para enviar ao paciente..." class="mt-1 w-full rounded-md border-outline-variant text-body-md"></textarea></label>
+                <button type="button" onclick="csSendTeamReply()" class="self-end px-gutter-lg py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-medical-emerald">Registrar resposta</button>
+              </div>
+            </section>
+          </section>
+
+          <!-- Solicitações: mesma linguagem visual, lista e detalhe ligados ao banco -->
+          <section data-admin-panel="leads" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+            <div class="lg:col-span-7 bg-surface border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+              <div class="px-gutter-lg py-gutter-md border-b border-outline-variant"><h2 class="font-title text-title-lg">Solicitações SmartFlow</h2></div>
+              <div class="p-gutter-md flex flex-col sm:flex-row gap-2">
+                <input id="leadSearch" type="search" placeholder="Buscar por nome, telefone ou solicitação" class="w-full rounded-md border-outline-variant">
+                <select id="leadStatusFilter" class="rounded-md border-outline-variant"><option value="todos">Todos os status</option><option value="novo">Novo</option><option value="aguardando_atendimento">Aguardando atendimento</option><option value="em_atendimento">Em atendimento</option><option value="respondido">Respondido</option><option value="encerrado">Encerrado</option></select>
+              </div>
+              <div id="adminLeadList" class="divide-y divide-outline-variant"><p class="p-5 text-sm text-on-surface-variant">Nenhuma solicitação carregada.</p></div>
+            </div>
+            <div class="lg:col-span-5 bg-surface border border-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <h2 class="font-title text-title-lg">Detalhes da solicitação</h2>
+              <p><strong>Nome:</strong> <span id="detailLeadName">—</span></p>
+              <label class="font-label text-label-sm">Atualizar status<select id="statusSelect" class="mt-1 w-full rounded-md border-outline-variant"><option value="novo">Novo contato</option><option value="aguardando_atendimento">Aguardando atendimento</option><option value="em_atendimento">Em atendimento</option><option value="respondido">Respondido</option><option value="encerrado">Encerrado</option></select></label>
+              <button type="button" onclick="csUpdateStatus()" class="self-end px-5 py-2.5 rounded-full bg-primary text-on-primary font-label">Salvar status</button>
+              <label class="font-label text-label-sm">Resposta / nota da equipe<textarea id="teamReplyLead" rows="3" class="mt-1 w-full rounded-md border-outline-variant" placeholder="Registre uma interação da equipe..."></textarea></label>
+              <button type="button" onclick="csSendTeamReply()" class="self-end px-5 py-2.5 rounded-full bg-secondary text-on-secondary font-label">Registrar interação</button>
+            </div>
+          </section>
+
+          <!-- Conversas e respostas -->
+          <section data-admin-panel="conversations" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+            <div class="lg:col-span-5 bg-surface border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+              <div class="px-gutter-lg py-gutter-md border-b border-outline-variant"><h2 class="font-title text-title-lg">Central de conversas</h2></div>
+              <div id="adminConversations" class="divide-y divide-outline-variant"><p class="p-5 text-sm text-on-surface-variant">Nenhuma conversa carregada.</p></div>
+            </div>
+            <div class="lg:col-span-7 bg-surface border border-outline-variant rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <h2 class="font-title text-title-lg" id="conversationTitle">Histórico da conversa</h2>
+              <div id="conversationHistory" class="max-h-96 min-h-40 overflow-auto mb-2"><p class="text-sm text-on-surface-variant">Selecione uma conversa para visualizar as mensagens.</p></div>
+              <label class="font-label text-label-sm">Status da conversa<select id="conversationStatus" class="mt-1 w-full rounded-md border-outline-variant"><option value="novo">Novo contato</option><option value="aguardando_atendimento">Aguardando atendimento</option><option value="em_atendimento">Em atendimento</option><option value="respondido">Respondido</option><option value="encerrado">Encerrado</option></select></label>
+              <button type="button" onclick="csUpdateStatus()" class="self-end px-5 py-2 rounded-full bg-primary text-on-primary font-label">Atualizar status</button>
+              <label class="font-label text-label-sm">Resposta da equipe<textarea id="teamReplyConversation" rows="3" class="mt-1 w-full rounded-md border-outline-variant" placeholder="Escreva uma resposta para o visitante..."></textarea></label>
+              <button type="button" onclick="csSendTeamReply()" class="self-end px-5 py-2.5 rounded-full bg-secondary text-on-secondary font-label">Enviar resposta</button>
+            </div>
+          </section>
+          <p id="adminWorkspaceNotice" class="hidden text-sm" role="status"></p>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // A navegação lateral só troca painéis já autorizados pelo login.
+    document.querySelectorAll('.admin-nav[data-tab]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.admin-nav[data-tab]').forEach(x=>x.removeAttribute('aria-current'));
+        btn.setAttribute('aria-current','page');
+      });
+    });
+  </script>
+</body>
+</html>

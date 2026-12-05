@@ -1,7 +1,201 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClickSaúde — Atendimento</title><link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms"></script><style>body{font-family:Alata,sans-serif;background:#f4f8f7;color:#0b2e4e}.head{font-family:'Instrument Sans',sans-serif}.bubble{max-width:85%;padding:13px 16px;border-radius:16px;margin:8px 0}.bot{background:white;border:1px solid #dfe3e2}.user{background:#0b2e4e;color:white;margin-left:auto}.quick{border:1px solid #dfe3e2;background:white;border-radius:99px;padding:8px 12px;font-size:13px}.quick:hover{border-color:#00a859}</style></head><body><header class="bg-white border-b border-slate-200"><div class="max-w-6xl mx-auto p-4 flex justify-between items-center"><a href="index.html" class="head font-bold text-xl">✚ ClickSaúde</a><a href="index.html" class="text-sm">Voltar ao site</a></div></header><main class="max-w-5xl mx-auto p-4 md:p-8"><div class="mb-5"><p class="text-xs uppercase tracking-widest text-emerald-700 font-bold">Atendimento digital</p><h1 class="head text-3xl font-bold mt-2">Como podemos ajudar?</h1><p class="text-slate-600 mt-2">Nossa equipe pode orientar sobre os serviços e encaminhar sua solicitação. O assistente não fornece diagnóstico ou orientação clínica.</p></div><section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="p-4 md:p-5 border-b flex items-center gap-3"><div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-800 grid place-items-center text-xl">✚</div><div><b class="head">Equipe ClickSaúde</b><p class="text-xs text-slate-500">Atendimento administrativo • canal do site</p></div><span id="chatStatus" class="ml-auto text-xs text-emerald-700">Online</span></div><div id="chatMessages" class="p-4 md:p-6 min-h-80 max-h-[55vh] overflow-y-auto bg-slate-50"><div class="bubble bot">Olá! Seja bem-vindo à ClickSaúde. Como podemos ajudar você hoje?</div><div class="flex flex-wrap gap-2 mt-3"><button class="quick" onclick="quick('Quero entender como funciona.')">Como funciona?</button><button class="quick" onclick="quick('Quero iniciar um atendimento.')">Iniciar atendimento</button><button class="quick" onclick="quick('Tenho dúvidas sobre consultas.')">Dúvidas sobre consultas</button><button class="quick" onclick="quick('Quero falar com a equipe.')">Falar com a equipe</button></div></div><form id="chatForm" class="p-3 md:p-4 flex gap-2 border-t"><input id="chatInput" class="flex-1 rounded-full border-slate-300 px-4" placeholder="Digite sua mensagem..." maxlength="1500" required><button class="rounded-full bg-emerald-700 text-white px-6 font-semibold">Enviar</button></form></section><div class="text-center mt-5 text-sm text-slate-600">Prefere WhatsApp? <button onclick="csWhatsApp('Olá! Vim pelo site da ClickSaúde e gostaria de atendimento.')" class="text-emerald-800 font-bold underline">Continuar pelo WhatsApp</button></div><p class="text-xs text-slate-500 mt-5">Não envie sintomas, exames, diagnósticos ou outros dados de saúde neste chat. Para questões clínicas, solicite orientação de um profissional habilitado.</p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script>
-let conversationId=null;
-function add(text,who){const box=document.getElementById('chatMessages');const d=document.createElement('div');d.className='bubble '+(who==='visitor'?'user':'bot');d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;}
-async function send(text){add(text,'visitor');try{if(!conversationId)conversationId=await csdb.createConversation();await csdb.sendMessage(conversationId,text);add('Recebemos sua mensagem. Nossa equipe poderá dar continuidade ao atendimento por este canal. Para iniciar uma solicitação, use o formulário SmartFlow.','staff');}catch(e){add(e.message||'Não foi possível registrar a mensagem. Tente novamente mais tarde.','staff');}}
-function quick(t){send(t)}
-document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('chatInput'),v=i.value.trim();if(v){i.value='';send(v)}});
-</script></body></html>
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClickSaúde Chat — Atendimento e Orientações</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'medical-emerald': '#00A859',
+        'medical-navy': '#0B2E4E',
+        'clinical-ice': '#F4F8F7',
+        'primary': '#008948',
+        'on-primary': '#060606',
+        'primary-container': '#C3FFCE',
+        'on-primary-container': '#00210D',
+        'secondary': '#0B2E4E',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EAF1FF',
+        'on-secondary-container': '#0B2E4E',
+        'surface': '#FFFFFF',
+        'on-surface': '#0B2E4E',
+        'on-surface-variant': '#434847',
+        'surface-container': '#F4F8F7',
+        'surface-container-high': '#EDF2F1',
+        'outline': '#8D9291',
+        'outline-variant': '#DFE3E2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface-container" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-surface border-b border-outline-variant">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="index.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-secondary hover:underline">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          <span>Voltar ao início</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-medical-emerald" aria-hidden="true"></span>
+          <span id="chatStatus" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Atendimento automatizado inicial</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Chat Workspace -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-page-margin py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+      <!-- Left Sidebar: History & Human Handoff -->
+      <aside class="lg:col-span-4 bg-surface border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-md">
+          <h1 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Histórico de conversas</h1>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="p-3 rounded-lg bg-surface-container border border-medical-emerald flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface">Atendimento atual</span>
+                <span class="font-mono text-mono-sm text-on-primary-container">Ativo</span>
+              </div>
+              <span class="font-body text-body-md text-on-surface-variant">Triagem e dúvidas iniciais</span>
+            </div>
+            <div class="p-3 rounded-lg bg-surface border border-outline-variant flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant">Solicitação anterior</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant">Encerrada</span>
+              </div>
+              <span class="font-body text-body-md text-on-surface-variant">Orientações de acesso</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-sm">
+          <p class="font-body text-label-sm text-on-surface-variant">
+            Deseja falar diretamente com nossa equipe de acolhimento?
+          </p>
+          <button type="button" onclick="requestHumanSupport()" class="w-full py-2.5 px-gutter-md rounded-full bg-secondary text-on-secondary font-label text-label-lg hover:bg-secondary/90 transition-colors duration-state-change flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">support_agent</span>
+            <span>Solicitar atendimento humano</span>
+          </button>
+          <a id="clicksaudeWhatsApp" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-2.5 px-gutter-md rounded-full border border-outline-variant text-secondary font-label text-label-lg text-center">Continuar pelo WhatsApp</a>
+        </div>
+      </aside>
+
+      <!-- Right: Active Conversation -->
+      <section class="lg:col-span-8 bg-surface border border-outline-variant rounded-xl flex flex-col justify-between overflow-hidden shadow-sm">
+        <!-- Chat Top Bar -->
+        <div class="px-gutter-lg py-gutter-md border-b border-outline-variant bg-surface flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">smart_toy</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Assistente Virtual ClickSaúde</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Respostas automáticas de orientação — não substitui avaliação médica</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="chatMessages" class="flex-1 p-gutter-lg flex flex-col gap-gutter-md bg-surface-container/50">
+          <div class="max-w-lg bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-1 shadow-sm">
+            <span class="font-label text-label-sm text-on-primary-container">Assistente Automatizado</span>
+            <p class="font-body text-body-md text-on-surface">
+              Olá! Sou a atendente virtual automatizada da ClickSaúde. Posso ajudar a explicar como funciona a consulta online ou direcionar você para o SmartFlow.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-gutter-xs">
+            <button type="button" onclick="sendQuickReply(&#39;Como funciona a consulta online?&#39;)" class="px-3 py-1.5 rounded-full bg-surface border border-outline-variant font-label text-label-sm text-secondary hover:border-medical-emerald">
+              Como funciona a consulta online?
+            </button>
+            <button type="button" onclick="sendQuickReply(&#39;Quero iniciar minha solicitação&#39;)" class="px-3 py-1.5 rounded-full bg-surface border border-outline-variant font-label text-label-sm text-secondary hover:border-medical-emerald">
+              Quero iniciar minha solicitação
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Bar -->
+        <form onsubmit="handleChatSubmit(event)" class="p-gutter-md border-t border-outline-variant bg-surface flex items-center gap-gutter-sm">
+          <input id="chatInput" type="text" placeholder="Digite sua dúvida para a atendente virtual..." class="flex-1 rounded-full border-outline-variant bg-surface-container px-gutter-md py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+          <button type="submit" aria-label="Enviar mensagem" class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-medical-emerald transition-colors">
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
+  <script src="config.js"></script><script src="app.js"></script>
+</body></html>
