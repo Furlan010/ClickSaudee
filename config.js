@@ -1,10 +1,12 @@
-// config.js — Variáveis públicas de configuração (sem service_role)
+// Configure no painel Supabase: Project Settings > API
+// Nunca coloque a service_role key neste arquivo.
 window.CLICKSAUDE_CONFIG = {
-  brandName: "ClickSaúde",
-  supabaseUrl: window.__ENV__?.SUPABASE_URL || "",
-  supabaseAnonKey: window.__ENV__?.SUPABASE_ANON_KEY || "",
-  // Somente dígitos (ex.: "5515999999999"). Deixe vazio "" até definir o número oficial.
-  whatsappNumber: window.__ENV__?.WHATSAPP_NUMBER || "",
-  // Endpoint opcional futuro para notificações externas (e-mail/webhook)
-  notificationWebhookUrl: window.__ENV__?.NOTIFICATION_WEBHOOK_URL || ""
+  supabaseUrl: 'https://SEU-PROJETO.supabase.co',
+  supabaseAnonKey: 'SUA_CHAVE_ANON_PUBLICA',
+  whatsappNumber: '', // DDI + DDD + número, somente dígitos. Ex.: 5511999999999
+  isConfigured: function () {
+    return this.supabaseUrl.includes('.supabase.co') &&
+      !this.supabaseUrl.includes('SEU-PROJETO') &&
+      !!this.supabaseAnonKey && !this.supabaseAnonKey.includes('SUA_CHAVE');
+  }
 };

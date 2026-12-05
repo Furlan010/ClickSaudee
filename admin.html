@@ -1,138 +1,18 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>ClickSaúde — Painel Administrativo</title>
-  <link rel="stylesheet" href="styles.css" />
-  <script src="config.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="admin.js" defer></script>
-</head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand-logo">
-        <span class="brand-mark" aria-hidden="true">C+</span>
-        <span>ClickSaúde • Admin</span>
-      </div>
-      <div id="admin-session-bar" style="display: none; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-        <span id="admin-user-label" style="font-size: 0.88rem; color: var(--ink-secondary);"></span>
-        <button type="button" class="btn btn-outline" id="btn-logout" style="min-height: 38px; padding: 0.4rem 0.8rem;">
-          Encerrar sessão
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container section-block">
-    <div id="admin-auth-alert" aria-live="polite"></div>
-
-    <section id="login-panel" class="intake-shell" style="max-width: 440px;">
-      <h1 class="section-heading" style="font-size: 1.5rem;">Acesso restrito</h1>
-      <p class="section-subtitle" style="margin-bottom: 1.25rem;">
-        Entre com uma conta autorizada para acessar leads, conversas e configurações.
-      </p>
-      <form id="login-form" novalidate>
-        <div class="field-group">
-          <label for="login-email" class="field-label">E-mail</label>
-          <input id="login-email" type="email" class="field-input" autocomplete="email" required />
-        </div>
-        <div class="field-group">
-          <label for="login-password" class="field-label">Senha</label>
-          <input id="login-password" type="password" class="field-input" autocomplete="current-password" required />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;" id="btn-login-submit">
-          Entrar
-        </button>
-      </form>
-    </section>
-
-    <section id="dashboard-panel" style="display: none;">
-      <div id="admin-notification-banner" style="margin-bottom: 1rem;" aria-live="polite"></div>
-
-      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;" role="tablist" aria-label="Seções do painel">
-        <button type="button" class="btn btn-primary" data-admin-tab="overview">Visão geral</button>
-        <button type="button" class="btn btn-secondary" data-admin-tab="leads">Leads</button>
-        <button type="button" class="btn btn-secondary" data-admin-tab="conversations">Conversas</button>
-        <button type="button" class="btn btn-secondary" data-admin-tab="forms">Formulários</button>
-        <button type="button" class="btn btn-secondary" data-admin-tab="settings">Configurações</button>
-      </div>
-
-      <div id="tab-overview" data-admin-view>
-        <div class="cards-grid" style="margin-bottom: 1.5rem;">
-          <article class="surface-card">
-            <div style="color: var(--ink-muted); font-size: 0.86rem;">Total de contatos recebidos</div>
-            <strong id="kpi-total" style="font-size: 1.8rem;">0</strong>
-          </article>
-          <article class="surface-card">
-            <div style="color: var(--ink-muted); font-size: 0.86rem;">Novos contatos</div>
-            <strong id="kpi-new" style="font-size: 1.8rem;">0</strong>
-          </article>
-          <article class="surface-card">
-            <div style="color: var(--ink-muted); font-size: 0.86rem;">Em atendimento / Encerrados</div>
-            <strong id="kpi-active-closed" style="font-size: 1.8rem;">0 / 0</strong>
-          </article>
-        </div>
-
-        <article class="surface-card">
-          <h2 style="margin: 0 0 0.75rem; font-size: 1.15rem;">Distribuição por canal e últimos registros</h2>
-          <div id="overview-channels" style="margin-bottom: 1rem; color: var(--ink-secondary);"></div>
-          <div id="overview-recent"></div>
-        </article>
-      </div>
-
-      <div id="tab-leads" data-admin-view style="display: none;">
-        <article class="surface-card">
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
-            <input id="lead-search" type="search" class="field-input" style="max-width: 280px;" placeholder="Buscar por nome ou telefone..." />
-            <select id="lead-period" class="field-select" style="max-width: 200px;">
-              <option value="all">Todo o período</option>
-              <option value="today">Hoje</option>
-              <option value="7d">Últimos 7 dias</option>
-              <option value="30d">Últimos 30 dias</option>
-            </select>
-          </div>
-          <div id="leads-table-wrap" style="overflow-x: auto;"></div>
-        </article>
-      </div>
-
-      <div id="tab-conversations" data-admin-view style="display: none;">
-        <div class="hero-grid" style="align-items: start;">
-          <article class="surface-card">
-            <h2 style="margin: 0 0 0.75rem; font-size: 1.1rem;">Central de conversas</h2>
-            <input id="conv-search" type="search" class="field-input" style="margin-bottom: 0.75rem;" placeholder="Pesquisar contato ou mensagem..." />
-            <div id="conversations-list" style="display: grid; gap: 0.5rem;"></div>
-          </article>
-
-          <article class="surface-card">
-            <h2 style="margin: 0 0 0.75rem; font-size: 1.1rem;">Histórico da conversa</h2>
-            <div id="conversation-detail">
-              <p style="color: var(--ink-muted);">Selecione uma conversa para visualizar o histórico.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      <div id="tab-forms" data-admin-view style="display: none;">
-        <article class="surface-card">
-          <h2 style="margin: 0 0 0.5rem; font-size: 1.15rem;">Configuração do Formulário Híbrido</h2>
-          <p style="color: var(--ink-secondary); margin: 0;">
-            Etapas ativas: 1. Boas-vindas • 2. Nome • 3. WhatsApp com máscara • 4. Necessidade • 5. Preferência de retorno + LGPD • 6. Confirmação, além da alternativa tradicional compacta.
-          </p>
-        </article>
-      </div>
-
-      <div id="tab-settings" data-admin-view style="display: none;">
-        <article class="surface-card">
-          <h2 style="margin: 0 0 0.5rem; font-size: 1.15rem;">Configurações e conformidade</h2>
-          <p style="color: var(--ink-secondary); margin: 0;">
-            Credenciais públicas (SUPABASE_URL, SUPABASE_ANON_KEY e WHATSAPP_NUMBER) são lidas de config.js. Políticas RLS e audit_logs protegem os dados no PostgreSQL.
-          </p>
-        </article>
-      </div>
-    </section>
-  </main>
-</body>
-</html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClickSaúde — Painel interno</title><link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms"></script><style>body{font-family:Alata,sans-serif;background:#f4f8f7;color:#0b2e4e}.head{font-family:'Instrument Sans',sans-serif}.navbtn{padding:11px 13px;border-radius:9px;text-align:left;width:100%;font-size:14px}.navbtn.active,.navbtn:hover{background:#ffffff20;color:white}.panel{background:white;border:1px solid #dfe3e2;border-radius:16px}.pill{border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700;background:#eaf1ff}.hiddenx{display:none!important}</style></head><body><div id="login" class="min-h-screen grid place-items-center p-4"><form id="loginForm" class="panel p-7 w-full max-w-md shadow-sm"><div class="head font-bold text-2xl mb-1">✚ ClickSaúde</div><p class="text-slate-500 text-sm mb-6">Acesso restrito à equipe autorizada</p><label class="block text-sm mb-1">E-mail</label><input id="email" type="email" class="w-full rounded-lg mb-4" required><label class="block text-sm mb-1">Senha</label><input id="password" type="password" class="w-full rounded-lg mb-5" required><button class="w-full bg-emerald-700 text-white rounded-full py-3 font-bold">Entrar</button><p id="loginError" class="text-red-700 text-sm mt-3"></p><a href="index.html" class="block text-center text-sm mt-5 underline">Voltar ao site</a></form></div><div id="app" class="hiddenx min-h-screen md:flex"><aside class="bg-[#0b2e4e] text-white w-full md:w-64 p-5 flex flex-col gap-6"><div><b class="head text-xl">✚ ClickSaúde</b><p class="text-xs text-blue-100">Painel interno</p></div><nav class="space-y-2"><button class="navbtn active" data-tab="overview">▦ Visão geral</button><button class="navbtn" data-tab="leads">▤ Leads</button><button class="navbtn" data-tab="conversations">☏ Conversas</button></nav><div class="mt-auto text-xs text-blue-100"><span id="adminEmail"></span><button id="logout" class="block mt-4 underline">Encerrar sessão</button></div></aside><main class="flex-1 min-w-0 p-4 md:p-8"><header class="flex flex-wrap justify-between gap-3 mb-7"><div><h1 class="head text-2xl font-bold">Gestão de atendimentos</h1><p class="text-sm text-slate-500">Área administrativa protegida por autenticação</p></div><span class="text-xs bg-white border rounded-full px-3 py-2" id="connection">Verificando conexão...</span></header><section id="tab-overview"><div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6"><div class="panel p-5"><p class="text-xs text-slate-500">Total de leads</p><b id="totalLeads" class="head text-3xl">—</b></div><div class="panel p-5"><p class="text-xs text-slate-500">Novos contatos</p><b id="newLeads" class="head text-3xl">—</b></div><div class="panel p-5"><p class="text-xs text-slate-500">Em atendimento</p><b id="activeLeads" class="head text-3xl">—</b></div><div class="panel p-5"><p class="text-xs text-slate-500">Concluídos</p><b id="doneLeads" class="head text-3xl">—</b></div></div><div class="panel p-5"><h2 class="head font-bold text-lg mb-3">Últimos contatos</h2><div id="recentLeads" class="text-sm text-slate-500">Carregando...</div></div></section><section id="tab-leads" class="hiddenx"><div class="panel p-4"><div class="flex flex-wrap gap-3 justify-between mb-4"><h2 class="head text-xl font-bold">Leads recebidos</h2><input id="leadSearch" placeholder="Buscar nome ou telefone" class="rounded-full text-sm"></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left border-b"><th class="p-3">Contato</th><th class="p-3">Necessidade</th><th class="p-3">Entrada</th><th class="p-3">Status</th><th class="p-3">Atualizar</th></tr></thead><tbody id="leadsBody"></tbody></table></div></div></section><section id="tab-conversations" class="hiddenx"><div class="grid lg:grid-cols-2 gap-4"><div class="panel p-4"><h2 class="head font-bold text-lg mb-3">Conversas</h2><div id="conversationList" class="space-y-2">Carregando...</div></div><div class="panel p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h2 class="head font-bold text-lg" id="conversationTitle">Selecione uma conversa</h2><select id="conversationStatus" class="rounded-lg text-xs"><option value="novo">Novo</option><option value="aguardando">Aguardando</option><option value="em_atendimento">Em atendimento</option><option value="respondido">Respondido</option><option value="encerrado">Encerrado</option></select></div><div id="messageList" class="min-h-64 max-h-96 overflow-y-auto bg-slate-50 rounded-lg p-3 text-sm"></div><form id="replyForm" class="flex gap-2 mt-3"><input id="replyText" class="flex-1 rounded-full" placeholder="Responder..." required><button class="bg-emerald-700 text-white rounded-full px-4">Enviar</button></form><p class="text-xs text-slate-500 mt-2">Respostas são enviadas e salvas quando o banco está conectado.</p></div></div></section></main></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script>
+const $=id=>document.getElementById(id);let leads=[],selectedConversation=null,channel=null,messageChannel=null;
+function showError(e){console.error(e);alert(e.message||'Ocorreu um erro.')}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!csdb.ready){$('loginError').textContent='Configure config.js e execute o SQL do Supabase antes de entrar.';return;}const {error}=await csdb.client.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){$('loginError').textContent='Não foi possível autenticar. Verifique seus dados e permissões.';return;}await boot();});
+$('logout').onclick=async()=>{await csdb.client.auth.signOut();location.reload()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['overview','leads','conversations'].forEach(t=>$('tab-'+t).classList.toggle('hiddenx',t!==b.dataset.tab));});
+async function boot(){if(!csdb.ready)return;const {data:{user}}=await csdb.client.auth.getUser();if(!user)return;$('login').classList.add('hiddenx');$('app').classList.remove('hiddenx');$('adminEmail').textContent=user.email;$('connection').textContent='Supabase conectado';await loadData();subscribe();}
+async function loadData(){const c=csdb.client;const {data,error}=await c.from('leads').select('*').order('created_at',{ascending:false}).limit(500);if(error){$('connection').textContent='Sem permissão: '+error.message;return;}leads=data||[];renderLeads();$('totalLeads').textContent=leads.length;$('newLeads').textContent=leads.filter(x=>x.status==='novo').length;$('activeLeads').textContent=leads.filter(x=>x.status==='em_atendimento'||x.status==='aguardando').length;$('doneLeads').textContent=leads.filter(x=>x.status==='encerrado'||x.status==='respondido').length;$('recentLeads').innerHTML=leads.slice(0,6).map(x=>'<div class="py-3 border-b flex justify-between gap-3"><span><b>'+esc(x.name)+'</b><br><small>'+esc(x.need)+'</small></span><span class="pill">'+esc(x.status)+'</span></div>').join('')||'Nenhum contato recebido.';await loadConversations();}
+function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderLeads(){const q=($('leadSearch').value||'').toLowerCase();$('leadsBody').innerHTML=leads.filter(x=>(x.name+' '+x.phone).toLowerCase().includes(q)).map(x=>'<tr class="border-b"><td class="p-3"><b>'+esc(x.name)+'</b><br>'+esc(x.phone)+'<br><small>'+esc(x.email)+'</small></td><td class="p-3">'+esc(x.need)+'</td><td class="p-3">'+new Date(x.created_at).toLocaleString('pt-BR')+'</td><td class="p-3"><span class="pill">'+esc(x.status)+'</span></td><td class="p-3"><select data-status="'+x.id+'" class="rounded-lg text-xs"><option value="novo">Novo</option><option value="aguardando">Aguardando</option><option value="em_atendimento">Em atendimento</option><option value="respondido">Respondido</option><option value="encerrado">Encerrado</option></select></td></tr>').join('');document.querySelectorAll('[data-status]').forEach(s=>{s.value=leads.find(x=>x.id===s.dataset.status).status;s.onchange=async()=>{const {error}=await csdb.client.from('leads').update({status:s.value}).eq('id',s.dataset.status);if(error)showError(error);else await loadData();};});}
+$('leadSearch').oninput=renderLeads;
+async function loadConversations(){const {data,error}=await csdb.client.from('conversations').select('id,visitor_name,visitor_phone,status,channel,created_at').order('created_at',{ascending:false}).limit(100);if(error){$('conversationList').textContent=error.message;return;}$('conversationList').innerHTML=(data||[]).map(x=>'<button class="w-full text-left p-3 rounded-lg border hover:bg-slate-50" data-conv="'+x.id+'"><b>'+esc(x.visitor_name||x.visitor_phone||'Visitante')+'</b><br><small>'+new Date(x.created_at).toLocaleString('pt-BR')+' • '+esc(x.status)+'</small></button>').join('')||'Nenhuma conversa.';document.querySelectorAll('[data-conv]').forEach(b=>b.onclick=()=>openConversation(b.dataset.conv,b.textContent));}
+async function openConversation(id,title){selectedConversation=id;$('conversationTitle').textContent=title;const conv=await csdb.client.from('conversations').select('status').eq('id',id).single();if(!conv.error)$('conversationStatus').value=conv.data.status;if(messageChannel){csdb.client.removeChannel(messageChannel);messageChannel=null;}messageChannel=csdb.client.channel('messages-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},()=>openConversation(id,title)).subscribe();const {data,error}=await csdb.client.from('messages').select('*').eq('conversation_id',id).order('created_at');if(error){showError(error);return;}$('messageList').innerHTML=(data||[]).map(m=>'<div class="mb-2 p-3 rounded-lg '+(m.sender_type==='staff'?'bg-emerald-100':'bg-white border')+'"><small>'+esc(m.sender_type)+' • '+new Date(m.created_at).toLocaleString('pt-BR')+'</small><p>'+esc(m.content)+'</p></div>').join('');}
+$('conversationStatus').onchange=async()=>{if(!selectedConversation)return;const {error}=await csdb.client.from('conversations').update({status:$('conversationStatus').value}).eq('id',selectedConversation);if(error)showError(error);};
+$('replyForm').onsubmit=async e=>{e.preventDefault();if(!selectedConversation)return alert('Selecione uma conversa.');const text=$('replyText').value.trim();if(!text)return;const {error}=await csdb.client.from('messages').insert({conversation_id:selectedConversation,content:text,sender_type:'staff'});if(error){showError(error);return;}$('replyText').value='';await openConversation(selectedConversation,$('conversationTitle').textContent);};
+function subscribe(){if(channel)return;channel=csdb.client.channel('admin-live').on('postgres_changes',{event:'*',schema:'public',table:'leads'},loadData).on('postgres_changes',{event:'*',schema:'public',table:'conversations'},loadConversations).subscribe();}
+(async()=>{if(!csdb.ready){$('connection').textContent='Supabase não configurado';return;}const {data:{session}}=await csdb.client.auth.getSession();if(session)await boot();})();
+</script></body></html>

@@ -1,361 +1,529 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClickSaúde — Atendimento Digital e Triagem de Contato</title>
-  <meta
-    name="description"
-    content="Conheça a ClickSaúde: atendimento digital organizado, captação de contato e encaminhamento para avaliação clínica com profissionais habilitados."
-  />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="styles.css" />
-  <script src="config.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="app.js" defer></script>
+<!DOCTYPE html><html lang="pt-BR" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClickSaúde — Atendimento Médico Online</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'medical-emerald': '#00A859',
+        'medical-navy': '#0B2E4E',
+        'clinical-ice': '#F4F8F7',
+        'primary': '#008948',
+        'on-primary': '#060606',
+        'primary-container': '#C3FFCE',
+        'on-primary-container': '#00210D',
+        'secondary': '#0B2E4E',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EAF1FF',
+        'on-secondary-container': '#0B2E4E',
+        'surface': '#FFFFFF',
+        'on-surface': '#0B2E4E',
+        'on-surface-variant': '#434847',
+        'surface-container': '#F4F8F7',
+        'surface-container-high': '#EDF2F1',
+        'outline': '#8D9291',
+        'outline-variant': '#DFE3E2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#inicio" class="brand-logo" aria-label="ClickSaúde Início">
-        <span class="brand-mark" aria-hidden="true">C+</span>
-        <span>ClickSaúde</span>
-      </a>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-      <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#como-funciona">Como funciona</a>
-        <a href="#servicos">Serviços</a>
-        <a href="#transparencia">Transparência e LGPD</a>
-        <button type="button" class="btn btn-primary" data-open-intake>
-          Iniciar atendimento
-        </button>
-      </nav>
-    </div>
-  </header>
+    <!-- Top Header Bar (Public Nav — Admin area is intentionally excluded) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="#topo" class="inline-flex items-center gap-gutter-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+          <span class="w-10 h-10 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="11" y="3" width="6" height="22" rx="2" fill="#0B2E4E"></rect>
+              <rect x="3" y="11" width="22" height="6" rx="2" fill="#0B2E4E"></rect>
+              <path d="M5 14H9.5L11.5 9.5L14.5 18.5L17 12.5L18.8 14H23" stroke="#00A859" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <span class="flex flex-col leading-none">
+            <span class="font-headline text-title-lg text-secondary tracking-tight" data-design-text-token="title-lg">ClickSaúde</span>
+            <span class="font-label text-label-sm text-on-primary-container tracking-widest uppercase" data-design-text-token="label-sm">TELEMEDICINA</span>
+          </span>
+        </a>
 
-  <main id="inicio">
-    <section class="hero-section">
-      <div class="container hero-grid">
-        <div>
-          <span class="badge-pill">Plataforma de Atendimento Digital • LGPD</span>
-          <h1 class="hero-title">Atendimento digital claro, rápido e responsável com a ClickSaúde.</h1>
-          <p class="hero-lead">
-            Inicie seu contato em poucos passos para obter informações sobre consultas, entender como funciona o atendimento e falar com nossa equipe.
-          </p>
+        <nav aria-label="Navegação principal" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#como-funciona" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Como funciona</a>
+          <a href="#servicos" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Serviços</a>
+          <a href="#secretaria-virtual" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Atendente Virtual</a>
+          <a href="chat.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Chat</a>
+        </nav>
 
-          <div class="cta-group">
-            <button type="button" class="btn btn-primary" data-open-intake>
-              Quero iniciar meu atendimento
-            </button>
-            <a href="#servicos" class="btn btn-secondary">Conhecer os serviços</a>
-            <button type="button" class="btn btn-outline" id="btn-hero-team">
-              Falar com a equipe
-            </button>
-          </div>
-
-          <p class="compliance-note">
-            <strong>Aviso responsável:</strong> A emissão de atestados, receitas ou orientações clínicas não é garantida automaticamente e depende sempre de avaliação individual e decisão de profissional habilitado. Este chat não realiza diagnósticos automáticos.
-          </p>
-        </div>
-
-        <aside class="surface-card" aria-label="Resumo do fluxo de atendimento">
-          <h2 class="section-heading" style="font-size: 1.35rem;">Como funciona o contato</h2>
-          <p class="section-subtitle" style="margin-bottom: 1rem;">
-            Um fluxo simples para organizar sua solicitação antes do encaminhamento adequado.
-          </p>
-          <ol style="margin: 0; padding-left: 1.2rem; display: grid; gap: 0.65rem; color: var(--ink-secondary);">
-            <li><strong>Escolha o canal:</strong> responda pelo formulário guiado, formulário compacto ou chat.</li>
-            <li><strong>Informe sua necessidade:</strong> diga como podemos ajudar sem expor dados clínicos sensíveis no formulário inicial.</li>
-            <li><strong>Acompanhamento da equipe:</strong> sua solicitação fica registrada para retorno no canal preferido.</li>
-          </ol>
-          <div style="margin-top: 1.25rem;">
-            <a href="#como-funciona" class="btn btn-outline" style="width: 100%;">Entender como funciona</a>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section id="como-funciona" class="section-block">
-      <div class="container">
-        <h2 class="section-heading">Como funciona</h2>
-        <p class="section-subtitle">
-          Etapas objetivas para facilitar o contato com a ClickSaúde, respeitando a privacidade dos seus dados e a conduta clínica.
-        </p>
-
-        <div class="cards-grid">
-          <article class="surface-card">
-            <h3>1. Solicitação inicial</h3>
-            <p style="color: var(--ink-secondary); margin: 0;">
-              Você informa seu nome, telefone de contato e o assunto geral para direcionamento da equipe.
-            </p>
-          </article>
-          <article class="surface-card">
-            <h3>2. Avaliação e orientação</h3>
-            <p style="color: var(--ink-secondary); margin: 0;">
-              Dúvidas assistenciais e solicitações de consulta ou documentos seguem para avaliação individual por profissional habilitado.
-            </p>
-          </article>
-          <article class="surface-card">
-            <h3>3. Retorno no canal escolhido</h3>
-            <p style="color: var(--ink-secondary); margin: 0;">
-              Você escolhe se prefere retorno pelo site, WhatsApp ou ambos, com registro organizado para a equipe.
-            </p>
-          </article>
+        <div class="flex items-center gap-gutter-sm">
+          <a href="smartflow.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md sm:px-gutter-lg py-2.5 rounded-full bg-primary text-on-primary font-label whitespace-nowrap shadow-sm hover:bg-medical-emerald transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+            <span class="material-symbols-outlined text-[18px] sm:text-[20px]" aria-hidden="true">arrow_forward</span>
+            <span class="hidden sm:inline font-label text-label-lg" data-design-text-token="label-lg">COMEÇAR MINHA CONSULTA</span>
+            <span class="sm:hidden font-label text-label-sm" data-design-text-token="label-sm">CONSULTAR</span>
+          </a>
         </div>
       </div>
-    </section>
+    </header>
 
-    <section id="servicos" class="section-block" data-services-section>
-      <div class="container">
-        <h2 class="section-heading">Serviços e canais de atendimento</h2>
-        <p class="section-subtitle">
-          Conheça as frentes disponíveis para tirar dúvidas, iniciar um atendimento ou acompanhar uma solicitação já aberta.
-        </p>
+    <main id="topo" class="flex-1 flex flex-col">
 
-        <div class="cards-grid">
-          <article class="surface-card">
-            <h3>Informações sobre consultas</h3>
-            <p style="color: var(--ink-secondary);">
-              Esclareça dúvidas sobre disponibilidade, funcionamento do atendimento online e próximos passos.
-            </p>
-            <button type="button" class="btn btn-secondary" data-select-need="Quero informações sobre consultas.">
-              Solicitar informações
-            </button>
-          </article>
+      <!-- 1. HERO — First Fold -->
+      <section class="bg-surface py-gutter-xl lg:py-section">
+        <div class="max-w-6xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-xl">
 
-          <article class="surface-card">
-            <h3>Início de atendimento</h3>
-            <p style="color: var(--ink-secondary);">
-              Registre seu interesse em iniciar uma consulta para que a equipe oriente o fluxo adequado.
-            </p>
-            <button type="button" class="btn btn-secondary" data-select-need="Quero iniciar uma consulta.">
-              Iniciar etapa de contato
-            </button>
-          </article>
-
-          <article class="surface-card">
-            <h3>Suporte a atendimento existente</h3>
-            <p style="color: var(--ink-secondary);">
-              Precisa de apoio com uma solicitação anterior ou falar com a equipe? Registre seu retorno aqui.
-            </p>
-            <button type="button" class="btn btn-secondary" data-select-need="Preciso de ajuda com um atendimento existente.">
-              Falar com o suporte
-            </button>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="atendimento-form" class="section-block">
-      <div class="container">
-        <h2 class="section-heading" style="text-align: center;">Inicie seu atendimento</h2>
-        <p class="section-subtitle" style="text-align: center; margin-inline: auto;">
-          Preencha uma pergunta por vez ou mude para o formulário completo quando preferir. Não informe dados médicos detalhados neste formulário.
-        </p>
-
-        <div class="intake-shell" id="intake-container">
-          <div class="intake-top">
-            <span id="intake-step-label" style="font-size: 0.9rem; font-weight: 600; color: var(--brand-primary);">
-              Etapa 1 de 6
+          <!-- Left Column -->
+          <div class="lg:col-span-7 flex flex-col items-start gap-gutter-lg">
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px] text-on-primary-container" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-sm">Clínica Digital ClickSaúde • Atendimento Online</span>
             </span>
-            <button type="button" class="mode-switch-link" id="toggle-form-mode">
-              Prefere preencher tudo de uma vez? Acessar formulário tradicional.
-            </button>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">
+                Precisa de <span class="bg-primary-container text-on-primary-container px-2 py-0.5 rounded-md">atestado médico</span> ou <span class="bg-primary-container text-on-primary-container px-2 py-0.5 rounded-md">renovar sua receita</span>?
+              </h1>
+
+              <p class="font-headline text-headline-md text-secondary" data-design-text-token="headline-md">
+                Venha fazer sua consulta online!
+              </p>
+
+              <p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-xl" data-design-text-token="body-lg">
+                Receba atendimento médico com praticidade, segurança e acolhimento, sem precisar sair de casa.
+              </p>
+            </div>
+
+            <!-- CTAs -->
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <a href="smartflow.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-4 rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md hover:bg-medical-emerald transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <span data-design-text-token="label-lg">COMEÇAR MINHA CONSULTA</span>
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+              </a>
+
+              <a href="#como-funciona" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-4 rounded-full bg-surface text-secondary border border-secondary font-label text-label-lg hover:bg-secondary-container transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+                <span data-design-text-token="label-lg">Como funciona?</span>
+              </a>
+            </div>
+
+            <!-- Discrete Trust Indicators & Medical Transparency -->
+            <div class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-outline-variant w-full max-w-xl">
+              <div class="flex flex-wrap items-center gap-gutter-lg text-on-surface-variant">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[16px] text-on-primary-container" aria-hidden="true">lock</span>
+                  Ambiente seguro e privado
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[16px] text-on-primary-container" aria-hidden="true">medical_services</span>
+                  Avaliação médica individual
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[16px] text-on-primary-container" aria-hidden="true">devices</span>
+                  Pelo celular ou computador
+                </span>
+              </div>
+              <p class="font-body text-label-sm text-on-surface-variant text-pretty" data-design-text-token="label-sm">
+                Transparência clínica: a eventual emissão de atestado ou receita depende da avaliação individual e da indicação do profissional de saúde.
+              </p>
+            </div>
           </div>
 
-          <div class="progress-track" aria-hidden="true">
-            <div class="progress-fill" id="intake-progress-fill"></div>
-          </div>
+          <!-- Right Column: Brazilian Female Doctor in Modern Clinic -->
+          <div class="lg:col-span-5 relative">
+            <div class="rounded-xl overflow-hidden bg-surface-container border border-outline-variant shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDTqTFE75p4KijouxM0DfOEnnU3pedP8pirjT6KilDa1SNh296nl_Qamtfx0wSqA4ZehHwocmNiXIjpoBm64keWONaRb9xm_GzJZibpkJbBPImxGyFkt3JHTFITYnYHzPbDkCi8f9S4IcPtT1i24gjNnqdwHHPK2pR-MtdyRUx3UD-k0LUTd_rfwp0ycU3DprMK2skFfDsXQfUo26a9HdCNkUMZFkaQ1Cu03FCSQeEGYYk69YK9I1I8ckj6mi0" alt="Médica brasileira sorridente de jaleco branco e estetoscópio em consultório clínico moderno" class="w-full h-[420px] lg:h-[490px] object-cover object-top">
+            </div>
 
-          <div id="intake-feedback" aria-live="polite"></div>
+            <!-- Discrete Floating Elements -->
+            <div class="hidden sm:flex absolute top-4 right-4 bg-surface/95 border border-outline-variant rounded-full px-3.5 py-2 shadow-sm items-center gap-gutter-xs">
+              <span class="w-2.5 h-2.5 rounded-full bg-medical-emerald" aria-hidden="true"></span>
+              <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Atendimento online</span>
+            </div>
 
-          <form id="stepped-intake-form" novalidate>
-            <div id="step-viewport" class="step-panel"></div>
-
-            <div class="step-actions">
-              <button type="button" class="btn btn-outline" id="btn-prev-step" style="display: none;">
-                Voltar
-              </button>
-              <div style="margin-left: auto; display: flex; gap: 0.6rem;">
-                <button type="button" class="btn btn-primary" id="btn-next-step">
-                  Continuar
-                </button>
-                <button type="submit" class="btn btn-primary" id="btn-submit-stepped" style="display: none;">
-                  Enviar solicitação
-                </button>
+            <div class="absolute bottom-4 left-4 right-4 sm:right-auto bg-surface border border-outline-variant rounded-lg p-gutter-md shadow-md flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">stethoscope</span>
+                </span>
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Consulta médica</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                </span>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Atendimento humanizado</span>
               </div>
             </div>
-          </form>
+          </div>
 
-          <form id="traditional-intake-form" style="display: none;" novalidate>
-            <div class="field-group">
-              <label for="trad-name" class="field-label">Como podemos chamar você?</label>
-              <input id="trad-name" name="full_name" type="text" class="field-input" placeholder="Seu nome completo" autocomplete="name" required />
-            </div>
+        </div>
+      </section>
 
-            <div class="field-group">
-              <label for="trad-phone" class="field-label">Qual é o seu WhatsApp para que nossa equipe possa retornar?</label>
-              <input id="trad-phone" name="phone" type="tel" class="field-input" placeholder="(00) 00000-0000" autocomplete="tel" inputmode="numeric" required />
-            </div>
+      <!-- 2. SEÇÃO "COMO FUNCIONA" -->
+      <section id="como-funciona" class="bg-surface-container py-gutter-xl lg:py-section border-y border-outline-variant">
+        <div class="max-w-6xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs max-w-2xl">
+            <span class="font-label text-label-sm text-on-primary-container uppercase tracking-widest" data-design-text-token="label-sm">Passo a passo</span>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Como funciona a sua consulta na ClickSaúde
+            </h2>
+          </div>
 
-            <div class="field-group">
-              <label for="trad-need" class="field-label">Como podemos ajudar?</label>
-              <select id="trad-need" name="need_option" class="field-select" required>
-                <option value="">Selecione uma opção</option>
-                <option value="Quero informações sobre consultas.">Quero informações sobre consultas.</option>
-                <option value="Quero iniciar uma consulta.">Quero iniciar uma consulta.</option>
-                <option value="Tenho dúvidas sobre os serviços.">Tenho dúvidas sobre os serviços.</option>
-                <option value="Preciso de ajuda com um atendimento existente.">Preciso de ajuda com um atendimento existente.</option>
-                <option value="Outro assunto.">Outro assunto.</option>
-              </select>
-            </div>
-
-            <div class="field-group">
-              <label for="trad-pref" class="field-label">Como prefere receber nosso retorno?</label>
-              <select id="trad-pref" name="preferred_channel" class="field-select" required>
-                <option value="WhatsApp">WhatsApp</option>
-                <option value="Atendimento pelo site">Atendimento pelo site</option>
-                <option value="Tanto faz">Tanto faz</option>
-              </select>
-            </div>
-
-            <div class="field-group">
-              <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.88rem; color: var(--ink-secondary); cursor: pointer;">
-                <input id="trad-lgpd" type="checkbox" required style="margin-top: 0.25rem;" />
-                <span>
-                  Concordo com o tratamento dos meus dados de contato para retorno da ClickSaúde, nos termos da LGPD e da Política de Privacidade.
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Step 01 -->
+            <article class="h-full bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md relative">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-display-lg text-primary-container bg-secondary px-3 py-1 rounded-md tabular-nums" data-design-text-token="display-lg">01</span>
+                <span class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[22px]">edit_note</span>
                 </span>
-              </label>
-            </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Preencha sua solicitação</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Responda às perguntas do SmartFlow com seus dados básicos e o motivo da consulta de forma simples e rápida.
+                </p>
+              </div>
+            </article>
 
-            <div class="step-actions">
-              <button type="submit" class="btn btn-primary" id="btn-submit-traditional">
-                Enviar solicitação
-              </button>
+            <!-- Step 02 -->
+            <article class="h-full bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md relative">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-display-lg text-primary-container bg-secondary px-3 py-1 rounded-md tabular-nums" data-design-text-token="display-lg">02</span>
+                <span class="w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[22px]">support_agent</span>
+                </span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Receba orientações da equipe</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Nossa equipe organiza seu atendimento e envia as instruções claras para você acessar sua sala de consulta.
+                </p>
+              </div>
+            </article>
+
+            <!-- Step 03 -->
+            <article class="h-full bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md relative">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-display-lg text-primary-container bg-secondary px-3 py-1 rounded-md tabular-nums" data-design-text-token="display-lg">03</span>
+                <span class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[22px]">video_call</span>
+                </span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Realize sua avaliação médica online</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Converse com o profissional de saúde habilitado, receba orientações clínicas e documentos quando indicados.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SERVIÇOS -->
+      <section id="servicos" class="bg-surface py-gutter-xl lg:py-section">
+        <div class="max-w-6xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs max-w-2xl">
+            <span class="font-label text-label-sm text-on-primary-container uppercase tracking-widest" data-design-text-token="label-sm">Nossos serviços</span>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Atendimento médico pensado para a sua necessidade
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+            <!-- Card 1 -->
+            <a href="smartflow.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm hover:border-medical-emerald hover:shadow-md transition-all duration-state-change flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">video_call</span>
+                </div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Consulta médica online</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Atendimento clínico individual por vídeo com acolhimento e orientação médica segura.
+                </p>
+              </div>
+              <span class="inline-flex items-center gap-1 font-label text-label-sm text-on-primary-container group-hover:underline">
+                Solicitar atendimento <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </a>
+
+            <!-- Card 2 -->
+            <a href="smartflow.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm hover:border-secondary hover:shadow-md transition-all duration-state-change flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="w-12 h-12 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">stethoscope</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Avaliação de sintomas</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Escuta clínica atenta para sintomas agudos e orientação sobre a melhor conduta.
+                </p>
+              </div>
+              <span class="inline-flex items-center gap-1 font-label text-label-sm text-secondary group-hover:underline">
+                Iniciar avaliação <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </a>
+
+            <!-- Card 3 -->
+            <a href="smartflow.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm hover:border-medical-emerald hover:shadow-md transition-all duration-state-change flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">prescriptions</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Renovação de receita</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Análise médica da sua prescrição para renovação digital quando clinicamente indicada.
+                </p>
+              </div>
+              <span class="inline-flex items-center gap-1 font-label text-label-sm text-on-primary-container group-hover:underline">
+                Avaliar receita <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </a>
+
+            <!-- Card 4 -->
+            <a href="smartflow.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm hover:border-secondary hover:shadow-md transition-all duration-state-change flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="w-12 h-12 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">description</span>
+                </div>
+                <h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Avaliação para eventual emissão de atestado</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Consulta médica individual; a emissão ocorre somente mediante indicação do profissional.
+                </p>
+              </div>
+              <span class="inline-flex items-center gap-1 font-label text-label-sm text-secondary group-hover:underline">
+                Solicitar avaliação <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SECRETÁRIA VIRTUAL (Video Player Slot — No simulated fake video) -->
+      <section id="secretaria-virtual" class="bg-surface-container py-gutter-xl lg:py-section border-y border-outline-variant">
+        <div class="max-w-6xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-xl">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <span class="font-label text-label-sm text-on-primary-container uppercase tracking-widest" data-design-text-token="label-sm">Apresentação oficial</span>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Conheça a atendente virtual da ClickSaúde
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              Um espaço dedicado para receber você com clareza, explicar como funciona a consulta online e orientar os próximos passos do seu atendimento.
+            </p>
+            <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+              <a href="chat.html" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-3 rounded-full bg-secondary text-on-secondary font-label text-label-lg hover:bg-secondary/90 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+                <span data-design-text-token="label-lg">Falar com a atendente no Chat</span>
+              </a>
             </div>
-          </form>
+          </div>
+
+          <!-- Integrated Video Player Frame (Poster + Controls + Captions toggle) -->
+          <div class="lg:col-span-7">
+            <div class="rounded-xl overflow-hidden border border-outline-variant bg-secondary shadow-md">
+              <div class="relative aspect-video bg-secondary">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrx0Xa8mpIFeBt3J_kMhi14fDQlU9wa12tfRY3F3ld98qhvrrArcXF7P4VnYNDHXMUwsqCgrLx_LcrA6gAGD3XjpbJyaSW9S4RGpskLZmn-SusqiLqe-IJLqonW1huqNg017Wz1aBLvuRmn1h9YmZky3IoRowrKfSUjtbVfjR1N3GSZ3XYpWev3YIhH8Ob40opmVdC3p5j4hI1SFTKFp-KLCr-MjqnLn3BxrUIXzGU9OsN0cQ14yqo2hbeL5FUPB1ZceQ" alt="Capa do vídeo de apresentação da atendente virtual oficial da ClickSaúde" class="w-full h-full object-cover">
+                <!-- Subtle dark scrim for control legibility -->
+                <div class="absolute inset-0 bg-secondary/35 flex flex-col items-center justify-center gap-gutter-sm">
+                  <button type="button" aria-label="Reproduzir vídeo da atendente virtual" onclick="toggleVideoNotice()" class="w-16 h-16 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center hover:bg-medical-emerald transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-secondary">
+                    <span class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                  </button>
+                  <span id="videoSlotNotice" class="hidden px-3.5 py-1.5 rounded-full bg-surface text-on-surface font-label text-label-sm shadow-sm">
+                    Espaço reservado para o vídeo oficial da atendente virtual.
+                  </span>
+                </div>
+
+                <!-- Caption Preview Bar (toggleable) -->
+                <div id="videoCaptionsBar" class="absolute bottom-14 left-4 right-4 flex justify-center pointer-events-none">
+                  <span class="px-3 py-1 rounded-md bg-secondary/90 text-on-secondary font-body text-body-md text-center">
+                    [Legendas disponíveis quando o vídeo oficial for carregado]
+                  </span>
+                </div>
+
+                <!-- Player Controls Bar -->
+                <div class="absolute bottom-0 inset-x-0 bg-secondary/95 px-gutter-md py-2.5 flex items-center justify-between gap-gutter-md text-on-secondary">
+                  <div class="flex items-center gap-gutter-sm">
+                    <button type="button" onclick="toggleVideoNotice()" aria-label="Reproduzir ou pausar" class="hover:text-primary-container">
+                      <span class="material-symbols-outlined text-[20px]">play_arrow</span>
+                    </button>
+                    <button type="button" aria-label="Volume" class="hover:text-primary-container">
+                      <span class="material-symbols-outlined text-[20px]">volume_up</span>
+                    </button>
+                    <span class="font-mono text-mono-sm tabular-nums text-secondary-container">00:00 / --:--</span>
+                  </div>
+
+                  <div class="flex-1 h-1.5 rounded-full bg-on-secondary/20 overflow-hidden" aria-hidden="true">
+                    <div class="w-0 h-full bg-medical-emerald"></div>
+                  </div>
+
+                  <div class="flex items-center gap-gutter-sm">
+                    <button type="button" onclick="toggleCaptions()" aria-label="Alternar legendas" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-on-secondary/15 font-label text-label-sm hover:bg-on-secondary/25">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">closed_caption</span>
+                      <span>CC</span>
+                    </button>
+                    <button type="button" aria-label="Tela cheia" class="hover:text-primary-container">
+                      <span class="material-symbols-outlined text-[20px]">fullscreen</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CONFIANÇA (Institutional Pillars — No invented numbers, reviews, or CRMs) -->
+      <section class="bg-surface py-gutter-xl lg:py-section">
+        <div class="max-w-6xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs max-w-2xl">
+            <span class="font-label text-label-sm text-on-primary-container uppercase tracking-widest" data-design-text-token="label-sm">Compromisso institucional</span>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Confiança em cada etapa do atendimento
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+            <article class="h-full bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[22px]">clinical_notes</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Atendimento por profissionais habilitados</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Avaliação clínica conduzida com seriedade e ética médica.
+              </p>
+            </article>
+
+            <article class="h-full bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[22px]">shield_lock</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Privacidade e segurança</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Suas informações de saúde tratadas com sigilo e respeito.
+              </p>
+            </article>
+
+            <article class="h-full bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[22px]">touch_app</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Facilidade de acesso</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Experiência pensada para funcionar bem no celular ou computador.
+              </p>
+            </article>
+
+            <article class="h-full bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[22px]">favorite</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Atendimento humanizado</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Escuta acolhedora para entender o que você realmente precisa.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-secondary text-on-secondary">
+      <div class="bg-medical-emerald h-1.5 w-full" aria-hidden="true"></div>
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <p class="font-headline text-title-lg text-on-secondary" data-design-text-token="title-lg">
+            ClickSaúde — Atendimento Médico Online
+          </p>
+          <p class="font-body text-body-md text-secondary-container" data-design-text-token="body-md">
+            Emissão de atestados e receitas sujeita à avaliação médica individual.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <a href="smartflow.html" class="font-label text-label-lg text-on-secondary hover:underline">SmartFlow</a>
+          <a href="chat.html" class="font-label text-label-lg text-on-secondary hover:underline">Chat de Apoio</a>
         </div>
       </div>
-    </section>
+    </footer>
 
-    <section id="transparencia" class="section-block">
-      <div class="container">
-        <h2 class="section-heading">Transparência, credenciais e LGPD</h2>
-        <p class="section-subtitle">
-          Informações institucionais e diretrizes de privacidade e responsabilidade assistencial da ClickSaúde.
-        </p>
+  </div>
 
-        <div class="cards-grid">
-          <article class="surface-card">
-            <h3>Responsabilidade assistencial</h3>
-            <p style="color: var(--ink-secondary); margin: 0;">
-              A ClickSaúde não garante emissão de atestado ou receita médica nem realiza diagnósticos automáticos. Qualquer conduta clínica ou emissão de documento depende de avaliação individual por profissional habilitado.
-            </p>
-          </article>
+  <script>
+    function toggleVideoNotice() {
+      var el = document.getElementById('videoSlotNotice');
+      if (el) el.classList.toggle('hidden');
+    }
+    function toggleCaptions() {
+      var bar = document.getElementById('videoCaptionsBar');
+      if (bar) bar.classList.toggle('hidden');
+    }
+  </script>
 
-          <article class="surface-card">
-            <h3>Equipe e credenciais verificáveis</h3>
-            <p style="color: var(--ink-secondary); margin: 0;">
-              Responsável técnico e profissionais habilitados: <strong>[A preencher com dados oficiais verificáveis da clínica e registro profissional]</strong>.
-            </p>
-          </article>
 
-          <article class="surface-card">
-            <h3>Privacidade e LGPD</h3>
-            <p style="color: var(--ink-secondary); margin: 0;">
-              Coletamos apenas dados necessários para retorno inicial. Dados sensíveis de saúde não devem ser enviados por formulário comercial aberto e exigem ambiente e proteção compatíveis.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <aside id="contextual-nudge" class="contextual-nudge" role="region" aria-label="Convite de atendimento">
-    <div class="nudge-header">
-      <strong id="nudge-title" style="font-size: 0.92rem;">Ficou com alguma dúvida? Nossa equipe pode ajudar.</strong>
-      <button type="button" class="nudge-close" id="btn-close-nudge" aria-label="Fechar aviso">&times;</button>
-    </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <button type="button" class="btn btn-primary" style="min-height: 36px; padding: 0.4rem 0.75rem; font-size: 0.84rem;" id="btn-nudge-action">
-        Abrir chat
-      </button>
-      <a href="#atendimento-form" class="btn btn-outline" style="min-height: 36px; padding: 0.4rem 0.75rem; font-size: 0.84rem;">
-        Formulário
-      </a>
-    </div>
-  </aside>
-
-  <button type="button" class="chat-fab" id="chat-fab" aria-expanded="false" aria-controls="chat-drawer">
-    <span>Atendimento</span>
-  </button>
-
-  <section id="chat-drawer" class="chat-drawer" aria-label="Chat de atendimento ClickSaúde">
-    <div class="chat-header">
-      <div>
-        <div style="font-weight: 700; font-size: 0.98rem;">ClickSaúde • Assistente</div>
-        <span class="chat-status-badge" id="chat-status-label">Atendimento online • Triagem administrativa</span>
-      </div>
-      <button type="button" id="btn-close-chat" aria-label="Fechar chat" style="background: transparent; border: none; color: #fff; font-size: 1.35rem; cursor: pointer;">
-        &times;
-      </button>
-    </div>
-
-    <div class="chat-channel-bar">
-      <button type="button" class="btn btn-secondary" style="min-height: 34px; padding: 0.3rem 0.65rem; font-size: 0.8rem;" id="btn-stay-site-chat">
-        Continuar pelo site
-      </button>
-      <button type="button" class="btn btn-outline" style="min-height: 34px; padding: 0.3rem 0.65rem; font-size: 0.8rem;" id="btn-open-whatsapp">
-        Ir para o WhatsApp oficial
-      </button>
-    </div>
-
-    <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
-
-    <div id="chat-quick-replies" class="quick-replies">
-      <button type="button" class="quick-chip" data-quick="Quero entender como funciona.">Quero entender como funciona.</button>
-      <button type="button" class="quick-chip" data-quick="Quero iniciar um atendimento.">Quero iniciar um atendimento.</button>
-      <button type="button" class="quick-chip" data-quick="Tenho dúvidas sobre consultas.">Tenho dúvidas sobre consultas.</button>
-      <button type="button" class="quick-chip" data-quick="Quero falar com a equipe.">Quero falar com a equipe.</button>
-    </div>
-
-    <form id="chat-form" class="chat-composer" novalidate>
-      <label for="chat-input" class="sr-only">Digite sua mensagem</label>
-      <input id="chat-input" type="text" placeholder="Digite sua mensagem..." autocomplete="off" required />
-      <button type="submit" class="btn btn-primary" style="min-height: 42px; padding: 0.55rem 0.9rem;" id="btn-send-chat">
-        Enviar
-      </button>
-    </form>
-  </section>
-
-  <footer class="site-footer" id="rodape-anchor">
-    <div class="container footer-grid">
-      <div>
-        <strong style="color: var(--ink-primary); display: block; margin-bottom: 0.4rem;">ClickSaúde</strong>
-        <p style="margin: 0;">
-          Atendimento digital e organização de contatos com foco em clareza, privacidade (LGPD) e avaliação profissional responsável.
-        </p>
-      </div>
-      <div>
-        <strong style="color: var(--ink-primary); display: block; margin-bottom: 0.4rem;">Documentos e suporte</strong>
-        <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem;">
-          <li><a href="#transparencia">Política de Privacidade e LGPD</a></li>
-          <li><a href="#transparencia">Termos de Uso</a></li>
-          <li><a href="#atendimento-form">Canais de Suporte</a></li>
-        </ul>
-      </div>
-      <div>
-        <strong style="color: var(--ink-primary); display: block; margin-bottom: 0.4rem;">Aviso importante</strong>
-        <p style="margin: 0;">
-          A emissão de atestados ou receitas depende de avaliação individual por profissional habilitado. Não há garantia automática de documentos.
-        </p>
-      </div>
-    </div>
-  </footer>
-</body>
-</html>
+<a href="chat.html" aria-label="Abrir atendimento ClickSaúde" style="position:fixed;right:18px;bottom:20px;z-index:40;background:#008948;color:#fff;border-radius:999px;padding:14px 19px;box-shadow:0 8px 28px #0b2e4e33;font:600 14px 'Instrument Sans',sans-serif;display:flex;gap:9px;align-items:center">✚ <span>Falar com a equipe</span></a>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>

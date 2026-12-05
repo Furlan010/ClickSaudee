@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ClickSaúde SmartFlow — Solicitação de Atendimento</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'medical-emerald': '#00A859',
+        'medical-navy': '#0B2E4E',
+        'clinical-ice': '#F4F8F7',
+        'primary': '#008948',
+        'on-primary': '#060606',
+        'primary-container': '#C3FFCE',
+        'on-primary-container': '#00210D',
+        'secondary': '#0B2E4E',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EAF1FF',
+        'on-secondary-container': '#0B2E4E',
+        'surface': '#FFFFFF',
+        'on-surface': '#0B2E4E',
+        'on-surface-variant': '#434847',
+        'surface-container': '#F4F8F7',
+        'surface-container-high': '#EDF2F1',
+        'outline': '#8D9291',
+        'outline-variant': '#DFE3E2',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface-container text-on-surface font-body antialiased">
+<div class="min-h-[1024px] flex flex-col bg-surface-container" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Focused Header -->
+<header class="bg-surface border-b border-outline-variant">
+<div class="max-w-3xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+<a class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-secondary hover:underline" href="index.html">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">arrow_back</span>
+<span>Voltar ao início</span>
+</a>
+<div class="inline-flex items-center gap-gutter-xs">
+<span class="font-headline text-title-md text-secondary">ClickSaúde</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">SmartFlow</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="max-w-3xl mx-auto px-page-margin pb-gutter-md flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label text-label-sm text-on-surface-variant tabular-nums" id="stepLabel">Etapa 1 de 7 — Boas-vindas</span>
+<span class="font-mono text-mono-sm text-secondary tabular-nums" id="stepPercent">14%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-medical-emerald rounded-full transition-all duration-surface-enter" id="progressBar" style="width: 14%;"></div>
+</div>
+</div>
+</header>
+<!-- Guided Assistant Container -->
+<main class="flex-1 flex items-center justify-center px-page-margin py-gutter-xl">
+<div class="w-full max-w-2xl bg-surface border border-outline-variant rounded-xl p-gutter-xl shadow-md flex flex-col gap-gutter-lg">
+<!-- Step 1: Boas-vindas -->
+<section class="flex flex-col gap-gutter-lg" id="step-1">
+<span class="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">waving_hand</span>
+            Atendimento guiado
+          </span>
+<h1 class="font-display text-display-lg-mobile lg:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Olá! Vamos organizar a sua consulta online na ClickSaúde.
+          </h1>
+<p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            Faremos uma pergunta por etapa para entender sua necessidade com clareza e encaminhar você à avaliação médica.
+          </p>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex items-start gap-gutter-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-on-primary-container shrink-0">info</span>
+<p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              A eventual emissão de atestado ou receita depende exclusivamente da avaliação individual e da indicação do profissional de saúde.
+            </p>
+</div>
+<div class="flex justify-end">
+<button class="inline-flex items-center gap-gutter-sm px-gutter-xl py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-medical-emerald transition-colors duration-state-change" onclick="goToStep(2)" type="button">
+<span>Começar agora</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Step 2: Nome e dados básicos -->
+<section class="hidden flex flex-col gap-gutter-lg" id="step-2">
+<h2 class="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Qual é o seu nome e contato principal?
+          </h2>
+<div class="flex flex-col gap-gutter-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label-sm text-on-surface" for="sfName">Nome completo *</label>
+<input class="w-full rounded-md border-outline-variant bg-surface text-on-surface font-body text-body-md py-3 focus:border-primary focus:ring-primary" id="sfName" placeholder="Ex.: Ana Paula Ferreira" type="text"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label-sm text-on-surface" for="sfPhone">WhatsApp / Telefone *</label>
+<input class="w-full rounded-md border-outline-variant bg-surface text-on-surface font-body text-body-md py-3 focus:border-primary focus:ring-primary" id="sfPhone" placeholder="(11) 99999-9999" type="tel"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label-sm text-on-surface" for="sfEmail">E-mail (opcional)</label>
+<input class="w-full rounded-md border-outline-variant bg-surface text-on-surface font-body text-body-md py-3 focus:border-primary focus:ring-primary" id="sfEmail" placeholder="ana@email.com" type="email"/>
+</div>
+</div>
+<label class="mt-3 flex items-start gap-2 text-xs text-on-surface-variant"><input id="sfConsent" type="checkbox" class="mt-0.5 rounded border-outline-variant" required><span>Autorizo o uso dos dados de contato informados para retorno sobre esta solicitação. Consulte a <a href="privacidade.html" class="underline" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+<p class="hidden font-label text-label-sm text-error" id="errStep2">Informe nome, WhatsApp válido, aceite o aviso de privacidade e confira o e-mail caso preencha.</p>
+</div>
+<div class="flex items-center justify-between pt-gutter-sm">
+<button class="px-gutter-lg py-3 rounded-full bg-surface-container text-on-surface font-label text-label-lg hover:bg-surface-container-high" onclick="goToStep(1)" type="button">Voltar</button>
+<button class="inline-flex items-center gap-gutter-sm px-gutter-xl py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-medical-emerald" onclick="validateStep2()" type="button">
+<span>Continuar</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Step 3: Tipo de atendimento desejado -->
+<section class="hidden flex flex-col gap-gutter-lg" id="step-3">
+<h2 class="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Qual tipo de atendimento você procura hoje?
+          </h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+<button class="care-opt text-left p-gutter-md rounded-lg border border-outline-variant bg-surface hover:border-medical-emerald flex items-start gap-gutter-sm transition-colors" onclick="selectCareType(this, 'Consulta médica')" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-on-primary-container shrink-0">video_call</span>
+<span class="font-title text-title-md text-on-surface">Consulta médica</span>
+</button>
+<button class="care-opt text-left p-gutter-md rounded-lg border border-outline-variant bg-surface hover:border-medical-emerald flex items-start gap-gutter-sm transition-colors" onclick="selectCareType(this, 'Avaliação de sintomas')" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-secondary shrink-0">stethoscope</span>
+<span class="font-title text-title-md text-on-surface">Avaliação de sintomas</span>
+</button>
+<button class="care-opt text-left p-gutter-md rounded-lg border border-outline-variant bg-surface hover:border-medical-emerald flex items-start gap-gutter-sm transition-colors" onclick="selectCareType(this, 'Avaliação para renovação de receita')" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-on-primary-container shrink-0">prescriptions</span>
+<span class="font-title text-title-md text-on-surface">Avaliação para renovação de receita</span>
+</button>
+<button class="care-opt text-left p-gutter-md rounded-lg border border-outline-variant bg-surface hover:border-medical-emerald flex items-start gap-gutter-sm transition-colors" onclick="selectCareType(this, 'Avaliação para eventual emissão de atestado')" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-secondary shrink-0">description</span>
+<span class="font-title text-title-md text-on-surface">Avaliação para eventual emissão de atestado</span>
+</button>
+</div>
+<p class="hidden font-label text-label-sm text-error" id="errStep3">Selecione uma opção para prosseguir.</p>
+<div class="flex items-center justify-between pt-gutter-sm">
+<button class="px-gutter-lg py-3 rounded-full bg-surface-container text-on-surface font-label text-label-lg" onclick="goToStep(2)" type="button">Voltar</button>
+<button class="inline-flex items-center gap-gutter-sm px-gutter-xl py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-medical-emerald" onclick="validateStep3()" type="button">
+<span>Continuar</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Step 4: Motivo da consulta (neutral, non-leading) -->
+<section class="hidden flex flex-col gap-gutter-lg" id="step-4">
+<h2 class="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Como podemos ajudar você?
+          </h2>
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label-sm text-on-surface" for="sfReason">Selecione a necessidade que melhor descreve seu contato *</label>
+<select class="w-full rounded-md border-outline-variant bg-surface text-on-surface font-body text-body-md focus:border-primary focus:ring-primary" id="sfReason"><option value="" selected disabled>Selecione uma opção</option><option value="Informações sobre consultas">Informações sobre consultas</option><option value="Iniciar uma consulta">Iniciar uma consulta</option><option value="Dúvidas sobre os serviços">Dúvidas sobre os serviços</option><option value="Ajuda com atendimento existente">Ajuda com atendimento existente</option><option value="Outro assunto">Outro assunto</option></select>
+<p class="hidden font-label text-label-sm text-error" id="errStep4">Escolha uma opção para encaminharmos sua solicitação à equipe.</p>
+</div>
+<div class="flex items-center justify-between pt-gutter-sm">
+<button class="px-gutter-lg py-3 rounded-full bg-surface-container text-on-surface font-label text-label-lg" onclick="goToStep(3)" type="button">Voltar</button>
+<button class="inline-flex items-center gap-gutter-sm px-gutter-xl py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-medical-emerald" onclick="validateStep4()" type="button">
+<span>Continuar</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Step 5: Informações complementares relevantes -->
+<section class="hidden flex flex-col gap-gutter-lg" id="step-5">
+<h2 class="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Como prefere receber nosso retorno?
+          </h2>
+<div class="flex flex-col gap-gutter-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label-sm text-on-surface" for="sfExtra">Escolha o canal de contato. Não informe dados ou detalhes de saúde neste formulário.</label>
+<select class="w-full rounded-md border-outline-variant bg-surface text-on-surface font-body text-body-md focus:border-primary focus:ring-primary" id="sfExtra"><option value="WhatsApp">WhatsApp</option><option value="Atendimento pelo site">Atendimento pelo site</option><option value="Tanto faz">Tanto faz</option></select>
+</div>
+</div>
+<div class="flex items-center justify-between pt-gutter-sm">
+<button class="px-gutter-lg py-3 rounded-full bg-surface-container text-on-surface font-label text-label-lg" onclick="goToStep(4)" type="button">Voltar</button>
+<button class="inline-flex items-center gap-gutter-sm px-gutter-xl py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-medical-emerald" onclick="prepareReview(); goToStep(6);" type="button">
+<span>Revisar dados</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Step 6: Revisão dos dados -->
+<section class="hidden flex flex-col gap-gutter-lg" id="step-6">
+<h2 class="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Confira os dados da sua solicitação
+          </h2>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+<div><span class="font-label text-label-sm text-on-surface-variant">Nome:</span> <span class="font-body text-body-md text-on-surface" id="revName"></span></div>
+<div><span class="font-label text-label-sm text-on-surface-variant">Contato:</span> <span class="font-body text-body-md text-on-surface" id="revContact"></span></div>
+<div><span class="font-label text-label-sm text-on-surface-variant">Atendimento:</span> <span class="font-body text-body-md text-on-surface" id="revType"></span></div>
+<div><span class="font-label text-label-sm text-on-surface-variant">Necessidade:</span> <span class="font-body text-body-md text-on-surface" id="revReason"></span></div>
+</div>
+<div class="flex items-center justify-between pt-gutter-sm">
+<button class="px-gutter-lg py-3 rounded-full bg-surface-container text-on-surface font-label text-label-lg" onclick="goToStep(5)" type="button">Voltar</button>
+<button class="inline-flex items-center gap-gutter-sm px-gutter-xl py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-medical-emerald" onclick="submitSmartFlow()" type="button">
+<span>Confirmar solicitação</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">check_circle</span>
+</button>
+</div>
+</section>
+<!-- Step 7: Confirmação -->
+<section class="hidden flex flex-col items-center text-center gap-gutter-md py-gutter-md" id="step-7">
+<span class="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[34px]">check_circle</span>
+</span>
+<h2 class="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Solicitação registrada com sucesso!
+          </h2>
+<p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-md" data-design-text-token="body-lg">
+            Nossa equipe recebeu seus dados e enviará as orientações para a sua avaliação médica online.
+          </p>
+<div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-sm">
+<a class="px-gutter-lg py-3 rounded-full bg-secondary text-on-secondary font-label text-label-lg" href="chat.html">Ir para o Chat</a>
+<a class="px-gutter-lg py-3 rounded-full bg-surface-container text-on-surface font-label text-label-lg" href="index.html">Voltar ao início</a>
+</div>
+</section>
+</div>
+</main>
+</div>
+<script>
+var selectedCareType = '';
+var stepNames = ['Boas-vindas','Seus dados','Tipo de atendimento','Necessidade','Preferência de contato','Revisão','Confirmação'];
+function goToStep(n){
+ for(var i=1;i<=7;i++){var el=document.getElementById('step-'+i);if(el)el.classList.toggle('hidden',i!==n);}
+ var pct=Math.round((n/7)*100);document.getElementById('progressBar').style.width=pct+'%';
+ document.getElementById('stepPercent').textContent=pct+'%';
+ document.getElementById('stepLabel').textContent='Etapa '+n+' de 7 — '+stepNames[n-1];
+}
+function validateStep2(){
+ var name=document.getElementById('sfName').value.trim(), phone=document.getElementById('sfPhone').value.replace(/\D/g,'');
+ var email=document.getElementById('sfEmail').value.trim(),err=document.getElementById('errStep2');
+ if(!name||phone.length<10||(email&&!/^\S+@\S+\.\S+$/.test(email))||!document.getElementById('sfConsent').checked){err.classList.remove('hidden');return;}
+ err.classList.add('hidden');goToStep(3);
+}
+function selectCareType(btn,type){
+ selectedCareType=type;document.querySelectorAll('.care-opt').forEach(b=>b.classList.remove('border-medical-emerald','bg-primary-container/20'));
+ btn.classList.add('border-medical-emerald','bg-primary-container/20');document.getElementById('errStep3').classList.add('hidden');
+}
+function validateStep3(){if(!selectedCareType){document.getElementById('errStep3').classList.remove('hidden');return;}goToStep(4);}
+function validateStep4(){if(!document.getElementById('sfReason').value){document.getElementById('errStep4').classList.remove('hidden');return;}goToStep(5);}
+function prepareReview(){
+ document.getElementById('revName').textContent=document.getElementById('sfName').value.trim();
+ document.getElementById('revContact').textContent=document.getElementById('sfPhone').value.trim()+' • '+document.getElementById('sfEmail').value.trim();
+ document.getElementById('revType').textContent=selectedCareType;
+ document.getElementById('revReason').textContent=document.getElementById('sfReason').value+' • Retorno: '+document.getElementById('sfExtra').value;
+}
+async function submitSmartFlow(){
+ var btn=document.querySelector('#step-6 button[onclick*="goToStep(7)"]');
+ var payload={name:document.getElementById('sfName').value.trim(),phone:document.getElementById('sfPhone').value.trim(),email:document.getElementById('sfEmail').value.trim(),need:selectedCareType+' — '+document.getElementById('sfReason').value,preference:document.getElementById('sfExtra').value,source:'smartflow'};
+ try{
+  if(btn){btn.disabled=true;btn.textContent='Enviando...';}
+  await window.csdb.createLead(payload);goToStep(7);
+ }catch(e){alert(e.message||'Não foi possível enviar. Tente novamente.');if(btn){btn.disabled=false;btn.textContent='Confirmar solicitação';}}
+}
+document.addEventListener('DOMContentLoaded',function(){
+ var phone=document.getElementById('sfPhone');
+ if(phone)phone.addEventListener('input',function(){var d=this.value.replace(/\D/g,'').slice(0,11);this.value=d.length>10?d.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3'):d.length>6?d.replace(/(\d{2})(\d{4})(\d+)/,'($1) $2-$3'):d.length>2?d.replace(/(\d{2})(\d+)/,'($1) $2'):d;});
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></body></html>
