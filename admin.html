@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ClickSaúde — Painel Administrativo</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-logo">
+        <span class="brand-mark" aria-hidden="true">C+</span>
+        <span>ClickSaúde • Admin</span>
+      </div>
+      <div id="admin-session-bar" style="display: none; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <span id="admin-user-label" style="font-size: 0.88rem; color: var(--ink-secondary);"></span>
+        <button type="button" class="btn btn-outline" id="btn-logout" style="min-height: 38px; padding: 0.4rem 0.8rem;">
+          Encerrar sessão
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container section-block">
+    <div id="admin-auth-alert" aria-live="polite"></div>
+
+    <section id="login-panel" class="intake-shell" style="max-width: 440px;">
+      <h1 class="section-heading" style="font-size: 1.5rem;">Acesso restrito</h1>
+      <p class="section-subtitle" style="margin-bottom: 1.25rem;">
+        Entre com uma conta autorizada para acessar leads, conversas e configurações.
+      </p>
+      <form id="login-form" novalidate>
+        <div class="field-group">
+          <label for="login-email" class="field-label">E-mail</label>
+          <input id="login-email" type="email" class="field-input" autocomplete="email" required />
+        </div>
+        <div class="field-group">
+          <label for="login-password" class="field-label">Senha</label>
+          <input id="login-password" type="password" class="field-input" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="btn-login-submit">
+          Entrar
+        </button>
+      </form>
+    </section>
+
+    <section id="dashboard-panel" style="display: none;">
+      <div id="admin-notification-banner" style="margin-bottom: 1rem;" aria-live="polite"></div>
+
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;" role="tablist" aria-label="Seções do painel">
+        <button type="button" class="btn btn-primary" data-admin-tab="overview">Visão geral</button>
+        <button type="button" class="btn btn-secondary" data-admin-tab="leads">Leads</button>
+        <button type="button" class="btn btn-secondary" data-admin-tab="conversations">Conversas</button>
+        <button type="button" class="btn btn-secondary" data-admin-tab="forms">Formulários</button>
+        <button type="button" class="btn btn-secondary" data-admin-tab="settings">Configurações</button>
+      </div>
+
+      <div id="tab-overview" data-admin-view>
+        <div class="cards-grid" style="margin-bottom: 1.5rem;">
+          <article class="surface-card">
+            <div style="color: var(--ink-muted); font-size: 0.86rem;">Total de contatos recebidos</div>
+            <strong id="kpi-total" style="font-size: 1.8rem;">0</strong>
+          </article>
+          <article class="surface-card">
+            <div style="color: var(--ink-muted); font-size: 0.86rem;">Novos contatos</div>
+            <strong id="kpi-new" style="font-size: 1.8rem;">0</strong>
+          </article>
+          <article class="surface-card">
+            <div style="color: var(--ink-muted); font-size: 0.86rem;">Em atendimento / Encerrados</div>
+            <strong id="kpi-active-closed" style="font-size: 1.8rem;">0 / 0</strong>
+          </article>
+        </div>
+
+        <article class="surface-card">
+          <h2 style="margin: 0 0 0.75rem; font-size: 1.15rem;">Distribuição por canal e últimos registros</h2>
+          <div id="overview-channels" style="margin-bottom: 1rem; color: var(--ink-secondary);"></div>
+          <div id="overview-recent"></div>
+        </article>
+      </div>
+
+      <div id="tab-leads" data-admin-view style="display: none;">
+        <article class="surface-card">
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <input id="lead-search" type="search" class="field-input" style="max-width: 280px;" placeholder="Buscar por nome ou telefone..." />
+            <select id="lead-period" class="field-select" style="max-width: 200px;">
+              <option value="all">Todo o período</option>
+              <option value="today">Hoje</option>
+              <option value="7d">Últimos 7 dias</option>
+              <option value="30d">Últimos 30 dias</option>
+            </select>
+          </div>
+          <div id="leads-table-wrap" style="overflow-x: auto;"></div>
+        </article>
+      </div>
+
+      <div id="tab-conversations" data-admin-view style="display: none;">
+        <div class="hero-grid" style="align-items: start;">
+          <article class="surface-card">
+            <h2 style="margin: 0 0 0.75rem; font-size: 1.1rem;">Central de conversas</h2>
+            <input id="conv-search" type="search" class="field-input" style="margin-bottom: 0.75rem;" placeholder="Pesquisar contato ou mensagem..." />
+            <div id="conversations-list" style="display: grid; gap: 0.5rem;"></div>
+          </article>
+
+          <article class="surface-card">
+            <h2 style="margin: 0 0 0.75rem; font-size: 1.1rem;">Histórico da conversa</h2>
+            <div id="conversation-detail">
+              <p style="color: var(--ink-muted);">Selecione uma conversa para visualizar o histórico.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div id="tab-forms" data-admin-view style="display: none;">
+        <article class="surface-card">
+          <h2 style="margin: 0 0 0.5rem; font-size: 1.15rem;">Configuração do Formulário Híbrido</h2>
+          <p style="color: var(--ink-secondary); margin: 0;">
+            Etapas ativas: 1. Boas-vindas • 2. Nome • 3. WhatsApp com máscara • 4. Necessidade • 5. Preferência de retorno + LGPD • 6. Confirmação, além da alternativa tradicional compacta.
+          </p>
+        </article>
+      </div>
+
+      <div id="tab-settings" data-admin-view style="display: none;">
+        <article class="surface-card">
+          <h2 style="margin: 0 0 0.5rem; font-size: 1.15rem;">Configurações e conformidade</h2>
+          <p style="color: var(--ink-secondary); margin: 0;">
+            Credenciais públicas (SUPABASE_URL, SUPABASE_ANON_KEY e WHATSAPP_NUMBER) são lidas de config.js. Políticas RLS e audit_logs protegem os dados no PostgreSQL.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClickSaúde — Atendimento Digital e Triagem de Contato</title>
+  <meta
+    name="description"
+    content="Conheça a ClickSaúde: atendimento digital organizado, captação de contato e encaminhamento para avaliação clínica com profissionais habilitados."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand-logo" aria-label="ClickSaúde Início">
+        <span class="brand-mark" aria-hidden="true">C+</span>
+        <span>ClickSaúde</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#servicos">Serviços</a>
+        <a href="#transparencia">Transparência e LGPD</a>
+        <button type="button" class="btn btn-primary" data-open-intake>
+          Iniciar atendimento
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <span class="badge-pill">Plataforma de Atendimento Digital • LGPD</span>
+          <h1 class="hero-title">Atendimento digital claro, rápido e responsável com a ClickSaúde.</h1>
+          <p class="hero-lead">
+            Inicie seu contato em poucos passos para obter informações sobre consultas, entender como funciona o atendimento e falar com nossa equipe.
+          </p>
+
+          <div class="cta-group">
+            <button type="button" class="btn btn-primary" data-open-intake>
+              Quero iniciar meu atendimento
+            </button>
+            <a href="#servicos" class="btn btn-secondary">Conhecer os serviços</a>
+            <button type="button" class="btn btn-outline" id="btn-hero-team">
+              Falar com a equipe
+            </button>
+          </div>
+
+          <p class="compliance-note">
+            <strong>Aviso responsável:</strong> A emissão de atestados, receitas ou orientações clínicas não é garantida automaticamente e depende sempre de avaliação individual e decisão de profissional habilitado. Este chat não realiza diagnósticos automáticos.
+          </p>
+        </div>
+
+        <aside class="surface-card" aria-label="Resumo do fluxo de atendimento">
+          <h2 class="section-heading" style="font-size: 1.35rem;">Como funciona o contato</h2>
+          <p class="section-subtitle" style="margin-bottom: 1rem;">
+            Um fluxo simples para organizar sua solicitação antes do encaminhamento adequado.
+          </p>
+          <ol style="margin: 0; padding-left: 1.2rem; display: grid; gap: 0.65rem; color: var(--ink-secondary);">
+            <li><strong>Escolha o canal:</strong> responda pelo formulário guiado, formulário compacto ou chat.</li>
+            <li><strong>Informe sua necessidade:</strong> diga como podemos ajudar sem expor dados clínicos sensíveis no formulário inicial.</li>
+            <li><strong>Acompanhamento da equipe:</strong> sua solicitação fica registrada para retorno no canal preferido.</li>
+          </ol>
+          <div style="margin-top: 1.25rem;">
+            <a href="#como-funciona" class="btn btn-outline" style="width: 100%;">Entender como funciona</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="section-block">
+      <div class="container">
+        <h2 class="section-heading">Como funciona</h2>
+        <p class="section-subtitle">
+          Etapas objetivas para facilitar o contato com a ClickSaúde, respeitando a privacidade dos seus dados e a conduta clínica.
+        </p>
+
+        <div class="cards-grid">
+          <article class="surface-card">
+            <h3>1. Solicitação inicial</h3>
+            <p style="color: var(--ink-secondary); margin: 0;">
+              Você informa seu nome, telefone de contato e o assunto geral para direcionamento da equipe.
+            </p>
+          </article>
+          <article class="surface-card">
+            <h3>2. Avaliação e orientação</h3>
+            <p style="color: var(--ink-secondary); margin: 0;">
+              Dúvidas assistenciais e solicitações de consulta ou documentos seguem para avaliação individual por profissional habilitado.
+            </p>
+          </article>
+          <article class="surface-card">
+            <h3>3. Retorno no canal escolhido</h3>
+            <p style="color: var(--ink-secondary); margin: 0;">
+              Você escolhe se prefere retorno pelo site, WhatsApp ou ambos, com registro organizado para a equipe.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="servicos" class="section-block" data-services-section>
+      <div class="container">
+        <h2 class="section-heading">Serviços e canais de atendimento</h2>
+        <p class="section-subtitle">
+          Conheça as frentes disponíveis para tirar dúvidas, iniciar um atendimento ou acompanhar uma solicitação já aberta.
+        </p>
+
+        <div class="cards-grid">
+          <article class="surface-card">
+            <h3>Informações sobre consultas</h3>
+            <p style="color: var(--ink-secondary);">
+              Esclareça dúvidas sobre disponibilidade, funcionamento do atendimento online e próximos passos.
+            </p>
+            <button type="button" class="btn btn-secondary" data-select-need="Quero informações sobre consultas.">
+              Solicitar informações
+            </button>
+          </article>
+
+          <article class="surface-card">
+            <h3>Início de atendimento</h3>
+            <p style="color: var(--ink-secondary);">
+              Registre seu interesse em iniciar uma consulta para que a equipe oriente o fluxo adequado.
+            </p>
+            <button type="button" class="btn btn-secondary" data-select-need="Quero iniciar uma consulta.">
+              Iniciar etapa de contato
+            </button>
+          </article>
+
+          <article class="surface-card">
+            <h3>Suporte a atendimento existente</h3>
+            <p style="color: var(--ink-secondary);">
+              Precisa de apoio com uma solicitação anterior ou falar com a equipe? Registre seu retorno aqui.
+            </p>
+            <button type="button" class="btn btn-secondary" data-select-need="Preciso de ajuda com um atendimento existente.">
+              Falar com o suporte
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="atendimento-form" class="section-block">
+      <div class="container">
+        <h2 class="section-heading" style="text-align: center;">Inicie seu atendimento</h2>
+        <p class="section-subtitle" style="text-align: center; margin-inline: auto;">
+          Preencha uma pergunta por vez ou mude para o formulário completo quando preferir. Não informe dados médicos detalhados neste formulário.
+        </p>
+
+        <div class="intake-shell" id="intake-container">
+          <div class="intake-top">
+            <span id="intake-step-label" style="font-size: 0.9rem; font-weight: 600; color: var(--brand-primary);">
+              Etapa 1 de 6
+            </span>
+            <button type="button" class="mode-switch-link" id="toggle-form-mode">
+              Prefere preencher tudo de uma vez? Acessar formulário tradicional.
+            </button>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="intake-progress-fill"></div>
+          </div>
+
+          <div id="intake-feedback" aria-live="polite"></div>
+
+          <form id="stepped-intake-form" novalidate>
+            <div id="step-viewport" class="step-panel"></div>
+
+            <div class="step-actions">
+              <button type="button" class="btn btn-outline" id="btn-prev-step" style="display: none;">
+                Voltar
+              </button>
+              <div style="margin-left: auto; display: flex; gap: 0.6rem;">
+                <button type="button" class="btn btn-primary" id="btn-next-step">
+                  Continuar
+                </button>
+                <button type="submit" class="btn btn-primary" id="btn-submit-stepped" style="display: none;">
+                  Enviar solicitação
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <form id="traditional-intake-form" style="display: none;" novalidate>
+            <div class="field-group">
+              <label for="trad-name" class="field-label">Como podemos chamar você?</label>
+              <input id="trad-name" name="full_name" type="text" class="field-input" placeholder="Seu nome completo" autocomplete="name" required />
+            </div>
+
+            <div class="field-group">
+              <label for="trad-phone" class="field-label">Qual é o seu WhatsApp para que nossa equipe possa retornar?</label>
+              <input id="trad-phone" name="phone" type="tel" class="field-input" placeholder="(00) 00000-0000" autocomplete="tel" inputmode="numeric" required />
+            </div>
+
+            <div class="field-group">
+              <label for="trad-need" class="field-label">Como podemos ajudar?</label>
+              <select id="trad-need" name="need_option" class="field-select" required>
+                <option value="">Selecione uma opção</option>
+                <option value="Quero informações sobre consultas.">Quero informações sobre consultas.</option>
+                <option value="Quero iniciar uma consulta.">Quero iniciar uma consulta.</option>
+                <option value="Tenho dúvidas sobre os serviços.">Tenho dúvidas sobre os serviços.</option>
+                <option value="Preciso de ajuda com um atendimento existente.">Preciso de ajuda com um atendimento existente.</option>
+                <option value="Outro assunto.">Outro assunto.</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="trad-pref" class="field-label">Como prefere receber nosso retorno?</label>
+              <select id="trad-pref" name="preferred_channel" class="field-select" required>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Atendimento pelo site">Atendimento pelo site</option>
+                <option value="Tanto faz">Tanto faz</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.88rem; color: var(--ink-secondary); cursor: pointer;">
+                <input id="trad-lgpd" type="checkbox" required style="margin-top: 0.25rem;" />
+                <span>
+                  Concordo com o tratamento dos meus dados de contato para retorno da ClickSaúde, nos termos da LGPD e da Política de Privacidade.
+                </span>
+              </label>
+            </div>
+
+            <div class="step-actions">
+              <button type="submit" class="btn btn-primary" id="btn-submit-traditional">
+                Enviar solicitação
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="transparencia" class="section-block">
+      <div class="container">
+        <h2 class="section-heading">Transparência, credenciais e LGPD</h2>
+        <p class="section-subtitle">
+          Informações institucionais e diretrizes de privacidade e responsabilidade assistencial da ClickSaúde.
+        </p>
+
+        <div class="cards-grid">
+          <article class="surface-card">
+            <h3>Responsabilidade assistencial</h3>
+            <p style="color: var(--ink-secondary); margin: 0;">
+              A ClickSaúde não garante emissão de atestado ou receita médica nem realiza diagnósticos automáticos. Qualquer conduta clínica ou emissão de documento depende de avaliação individual por profissional habilitado.
+            </p>
+          </article>
+
+          <article class="surface-card">
+            <h3>Equipe e credenciais verificáveis</h3>
+            <p style="color: var(--ink-secondary); margin: 0;">
+              Responsável técnico e profissionais habilitados: <strong>[A preencher com dados oficiais verificáveis da clínica e registro profissional]</strong>.
+            </p>
+          </article>
+
+          <article class="surface-card">
+            <h3>Privacidade e LGPD</h3>
+            <p style="color: var(--ink-secondary); margin: 0;">
+              Coletamos apenas dados necessários para retorno inicial. Dados sensíveis de saúde não devem ser enviados por formulário comercial aberto e exigem ambiente e proteção compatíveis.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="contextual-nudge" class="contextual-nudge" role="region" aria-label="Convite de atendimento">
+    <div class="nudge-header">
+      <strong id="nudge-title" style="font-size: 0.92rem;">Ficou com alguma dúvida? Nossa equipe pode ajudar.</strong>
+      <button type="button" class="nudge-close" id="btn-close-nudge" aria-label="Fechar aviso">&times;</button>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <button type="button" class="btn btn-primary" style="min-height: 36px; padding: 0.4rem 0.75rem; font-size: 0.84rem;" id="btn-nudge-action">
+        Abrir chat
+      </button>
+      <a href="#atendimento-form" class="btn btn-outline" style="min-height: 36px; padding: 0.4rem 0.75rem; font-size: 0.84rem;">
+        Formulário
+      </a>
+    </div>
+  </aside>
+
+  <button type="button" class="chat-fab" id="chat-fab" aria-expanded="false" aria-controls="chat-drawer">
+    <span>Atendimento</span>
+  </button>
+
+  <section id="chat-drawer" class="chat-drawer" aria-label="Chat de atendimento ClickSaúde">
+    <div class="chat-header">
+      <div>
+        <div style="font-weight: 700; font-size: 0.98rem;">ClickSaúde • Assistente</div>
+        <span class="chat-status-badge" id="chat-status-label">Atendimento online • Triagem administrativa</span>
+      </div>
+      <button type="button" id="btn-close-chat" aria-label="Fechar chat" style="background: transparent; border: none; color: #fff; font-size: 1.35rem; cursor: pointer;">
+        &times;
+      </button>
+    </div>
+
+    <div class="chat-channel-bar">
+      <button type="button" class="btn btn-secondary" style="min-height: 34px; padding: 0.3rem 0.65rem; font-size: 0.8rem;" id="btn-stay-site-chat">
+        Continuar pelo site
+      </button>
+      <button type="button" class="btn btn-outline" style="min-height: 34px; padding: 0.3rem 0.65rem; font-size: 0.8rem;" id="btn-open-whatsapp">
+        Ir para o WhatsApp oficial
+      </button>
+    </div>
+
+    <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+    <div id="chat-quick-replies" class="quick-replies">
+      <button type="button" class="quick-chip" data-quick="Quero entender como funciona.">Quero entender como funciona.</button>
+      <button type="button" class="quick-chip" data-quick="Quero iniciar um atendimento.">Quero iniciar um atendimento.</button>
+      <button type="button" class="quick-chip" data-quick="Tenho dúvidas sobre consultas.">Tenho dúvidas sobre consultas.</button>
+      <button type="button" class="quick-chip" data-quick="Quero falar com a equipe.">Quero falar com a equipe.</button>
+    </div>
+
+    <form id="chat-form" class="chat-composer" novalidate>
+      <label for="chat-input" class="sr-only">Digite sua mensagem</label>
+      <input id="chat-input" type="text" placeholder="Digite sua mensagem..." autocomplete="off" required />
+      <button type="submit" class="btn btn-primary" style="min-height: 42px; padding: 0.55rem 0.9rem;" id="btn-send-chat">
+        Enviar
+      </button>
+    </form>
+  </section>
+
+  <footer class="site-footer" id="rodape-anchor">
+    <div class="container footer-grid">
+      <div>
+        <strong style="color: var(--ink-primary); display: block; margin-bottom: 0.4rem;">ClickSaúde</strong>
+        <p style="margin: 0;">
+          Atendimento digital e organização de contatos com foco em clareza, privacidade (LGPD) e avaliação profissional responsável.
+        </p>
+      </div>
+      <div>
+        <strong style="color: var(--ink-primary); display: block; margin-bottom: 0.4rem;">Documentos e suporte</strong>
+        <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem;">
+          <li><a href="#transparencia">Política de Privacidade e LGPD</a></li>
+          <li><a href="#transparencia">Termos de Uso</a></li>
+          <li><a href="#atendimento-form">Canais de Suporte</a></li>
+        </ul>
+      </div>
+      <div>
+        <strong style="color: var(--ink-primary); display: block; margin-bottom: 0.4rem;">Aviso importante</strong>
+        <p style="margin: 0;">
+          A emissão de atestados ou receitas depende de avaliação individual por profissional habilitado. Não há garantia automática de documentos.
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
